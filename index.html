@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>داشبورد قطّة الاستراحة</title>
+  <title>استراحة الشباب — إدارة القطّة</title>
   <style>
     :root {
       --bg: #070d16;
@@ -26,7 +26,7 @@
       line-height: 1.6;
       padding: 14px 12px 76px;
     }
-    .wrap { max-width: 920px; margin: 0 auto; }
+    .wrap { max-width: 940px; margin: 0 auto; }
 
     .topbar {
       background: linear-gradient(135deg, #065f46, #0d1a2c);
@@ -43,11 +43,11 @@
       gap: 10px;
       margin-bottom: 14px;
     }
-    .topbar h1 { font-size: 1.3rem; }
+    .topbar h1 { font-size: 1.32rem; }
     .topbar p { font-size: 0.86rem; color: #cbd5e1; }
     .role-badge {
       display: inline-flex; align-items: center; gap: 7px;
-      background: rgba(7, 13, 22, 0.55);
+      background: rgba(7, 13, 22, 0.6);
       border: 1px solid var(--border);
       padding: 7px 12px;
       border-radius: 999px;
@@ -104,6 +104,25 @@
     .good { color: #34d399; }
     .bad { color: #f87171; }
 
+    .charts-strip {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 740px) { .charts-strip { grid-template-columns: 1fr 1.3fr; } }
+    .chart-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      padding: 15px;
+    }
+    .chart-title { font-size: 0.92rem; font-weight: 800; margin-bottom: 10px; }
+    .bar-row { margin-bottom: 8px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 3px; }
+    .bar-track { height: 9px; background: #070d16; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; background: var(--accent); transition: width 0.25s; }
+
     .nav {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -135,37 +154,34 @@
     }
     .panel h2 { font-size: 1.05rem; margin-bottom: 12px; }
 
-    .charts-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    @media (min-width: 720px) { .charts-grid { grid-template-columns: 1fr 1.25fr; } }
-
-    .chart-box {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-    }
-    .chart-title { font-size: 0.9rem; font-weight: 800; margin-bottom: 10px; color: #e2e8f0; }
-
-    .bar-row { margin-bottom: 9px; }
-    .bar-label { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 4px; }
-    .bar-track { height: 10px; background: #070d16; border-radius: 99px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 99px; background: var(--accent); transition: width 0.25s; }
-
-    .progress-box {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
       margin-bottom: 12px;
     }
-    .progress-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 7px; }
-    .p-track { height: 10px; background: #070d16; border-radius: 99px; overflow: hidden; }
-    .p-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.25s; }
+    .filters {
+      display: inline-flex;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .filter-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-btn.active { background: var(--panel); color: var(--text); }
 
     .members-grid {
       display: grid;
@@ -173,6 +189,7 @@
       gap: 10px;
     }
     @media (min-width: 620px) { .members-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 860px) { .members-grid { grid-template-columns: repeat(3, 1fr); } }
     .member {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -184,9 +201,7 @@
     }
     .member.paid { border-color: rgba(16, 185, 129, 0.5); }
     .member-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .pill {
-      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
-    }
+    .pill { padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; }
     .pill.ok { background: rgba(16, 185, 129, 0.16); color: #34d399; }
     .pill.wait { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
     .meta { font-size: 0.8rem; color: var(--muted); }
@@ -222,7 +237,7 @@
       border-radius: 18px;
       padding: 18px;
       width: 100%;
-      max-width: 460px;
+      max-width: 470px;
       max-height: 90vh;
       overflow-y: auto;
     }
@@ -240,157 +255,4 @@
     }
     .toast {
       position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      background: #ecfdf5; color: #052e16;
-      padding: 9px 16px; border-radius: 999px; font-weight: 800; font-size: 0.84rem;
-      display: none; z-index: 250;
-    }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <header class="topbar">
-      <div class="topbar-head">
-        <div>
-          <h1>داشبورد قطّة الاستراحة <span id="monthLabel" style="font-size:0.85rem;color:#6ee7b7;">(ديسمبر 2026)</span></h1>
-          <p>الإيجار السنوي 18,000 ر.س • 9 أعضاء × 260 ر.س = 2,340 ر.س شهرياً</p>
-        </div>
-        <div class="row-gap">
-          <div class="role-badge">
-            <span class="dot" id="roleDot"></span>
-            <span id="roleText">وضع العضو</span>
-          </div>
-        </div>
-      </div>
-      <div class="top-actions">
-        <button type="button" class="btn btn-accent" onclick="openWhatsappModal()">ملخص للواتساب</button>
-        <button type="button" class="btn btn-dark" id="authBtn" onclick="handleAuthClick()">دخول المشرف / النائب</button>
-        <button type="button" class="btn btn-dark" onclick="copyIbanDirect()">نسخ رقم الآيبان</button>
-      </div>
-    </header>
-
-    <div class="kpis">
-      <div class="kpi">
-        <span>الإيجار السنوي / الشهري</span>
-        <strong>18,000 ر.س</strong>
-        <small>الشهري: 1,500 ر.س</small>
-      </div>
-      <div class="kpi">
-        <span>المحصّل هذا الشهر</span>
-        <strong class="good" id="kpiCollected">0 / 2,340 ر.س</strong>
-        <small id="kpiPaidCount">0 من 9 أعضاء</small>
-      </div>
-      <div class="kpi">
-        <span>المصاريف الشهرية</span>
-        <strong id="kpiExpenses">790 ر.س</strong>
-        <small>إيجار + مصاريف: <span id="kpiOut">2,290</span> ر.س</small>
-      </div>
-      <div class="kpi">
-        <span>الفائض / العجز الشهري</span>
-        <strong id="kpiNet">+50 ر.س</strong>
-        <small id="kpiReserve">احتياطي سنوي: 600 ر.س</small>
-      </div>
-    </div>
-
-    <nav class="nav">
-      <button type="button" class="active" data-sec="membersSec">الأعضاء والدفع</button>
-      <button type="button" data-sec="ledgerSec">لوحة المصاريف للأعضاء</button>
-      <button type="button" data-sec="chartsSec">الرسوم البيانية</button>
-      <button type="button" data-sec="adminSec">لوحة المشرف</button>
-    </nav>
-
-    <section id="membersSec" class="section active">
-      <div class="panel">
-        <div class="progress-box">
-          <div class="progress-head">
-            <span>نسبة تحصيل القطّة الشهرية</span>
-            <strong id="pctText">0%</strong>
-          </div>
-          <div class="p-track"><div class="p-fill" id="pctBar"></div></div>
-        </div>
-        <div class="members-grid" id="membersGrid"></div>
-      </div>
-    </section>
-
-    <section id="ledgerSec" class="section">
-      <div class="panel">
-        <h2>وين تروح قطّتك (260 ريال شهرياً)؟</h2>
-        <p class="meta" style="margin-bottom:10px;">شفافية كاملة لتوزيع الإيجار السنوي والمصاريف التشغيلية على الأعضاء الـ 9.</p>
-        <table>
-          <thead>
-            <tr><th>البند</th><th>المبلغ الشهري</th><th>حصة العضو (÷9)</th><th>النسبة من 2,340</th></tr>
-          </thead>
-          <tbody id="ledgerBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="chartsSec" class="section">
-      <div class="panel">
-        <h2>الداشبورد البياني للدفع والمصاريف</h2>
-        <div class="charts-grid">
-          <div class="chart-box">
-            <div class="chart-title">حالة تحصيل القطّة</div>
-            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-              <svg width="130" height="130" viewBox="0 0 120 120">
-                <circle cx="60" cy="60" r="46" fill="none" stroke="#1e293b" stroke-width="16" />
-                <circle id="donutArc" cx="60" cy="60" r="46" fill="none" stroke="#10b981" stroke-width="16"
-                  stroke-dasharray="289" stroke-dashoffset="289" transform="rotate(-90 60 60)" stroke-linecap="round" />
-                <text id="donutText" x="60" y="66" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="800">0%</text>
-              </svg>
-              <div style="font-size:0.86rem;">
-                <div style="margin-bottom:6px;"><span style="color:#34d399;">●</span> مدفوع: <strong id="donutPaid">0</strong></div>
-                <div style="margin-bottom:6px;"><span style="color:#fbbf24;">●</span> غير مدفوع: <strong id="donutUnpaid">9</strong></div>
-                <div class="meta">الهدف: 2,340 ر.س</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="chart-box">
-            <div class="chart-title">توزيع المصاريف والإيجار</div>
-            <div id="expenseBars"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="adminSec" class="section">
-      <div class="panel" id="adminLockCard">
-        <h2>لوحة المشرف مقفلة</h2>
-        <p class="meta" style="margin-bottom:10px;">أدخل رمز المشرف الرئيسي أو نائب المشرف لفتح التعديل وتغيير الرموز.</p>
-        <button type="button" class="btn btn-accent" onclick="handleAuthClick()">إدخال رمز PIN</button>
-      </div>
-
-      <div id="adminPanel" style="display:none;">
-        <div class="grid-2">
-          <div class="panel">
-            <h2>إعدادات الشهر والآيبان ورموز الدخول</h2>
-            <input type="text" id="cfgMonth" placeholder="الشهر (مثال: يناير 2027)" style="margin-bottom:8px;" />
-            <input type="text" id="cfgIban" placeholder="رقم الآيبان (SA...)" dir="ltr" style="margin-bottom:8px;" />
-            <input type="text" id="cfgAdminPin" placeholder="رمز المشرف الرئيسي الجديد" style="margin-bottom:8px;" />
-            <input type="text" id="cfgCoPin" placeholder="رمز نائب المشرف الجديد" style="margin-bottom:10px;" />
-            <button type="button" class="btn btn-accent" onclick="saveConfig()">حفظ الإعدادات والرموز</button>
-          </div>
-
-          <div class="panel">
-            <h2>إدارة المصاريف الشهرية</h2>
-            <div class="grid-2" style="margin-bottom:8px;">
-              <input type="text" id="expTitle" placeholder="اسم البند (مثال: فحم)" />
-              <input type="number" id="expAmount" placeholder="المبلغ (ر.س)" />
-            </div>
-            <button type="button" class="btn btn-accent btn-sm" style="margin-bottom:10px;" onclick="addExpense()">إضافة مصروف</button>
-            <table>
-              <thead><tr><th>البند</th><th>المبلغ</th><th></th></tr></thead>
-              <tbody id="adminExpBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="panel">
-          <h2>تعديل أسماء الـ 9 أعضاء</h2>
-          <div class="grid-2" id="adminNamesGrid" style="margin-bottom:10px;"></div>
-          <button type="button" class="btn btn-accent" onclick="saveNames()">حفظ الأسماء</button>
-        </div>
-
-        <div class="panel">
-          <h2>إدارة الشهر والنسخ الاحتياطي</h2>
-          <div class="row-gap" style="margin-bottom
+      background: #ecfdf5; color: #052e16
