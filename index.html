@@ -3,677 +3,369 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>داشبورد قطّة الاستراحة</title>
+  <title>استراحة الشباب — إدارة القطّة</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-2: #162032;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-      --accent: #10b981;
-      --accent-dark: #059669;
-      --warn: #f59e0b;
+      --bg: #070d16;
+      --surface: #0e1726;
+      --surface-2: #132033;
+      --border: #1e314d;
+      --text: #f1f5f9;
+      --muted: #8da2be;
+      --green: #10b981;
+      --green-dark: #059669;
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --ok-bg: rgba(16, 185, 129, 0.14);
       --danger: #ef4444;
-      --info: #38bdf8;
-      --radius: 14px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
-      padding: 16px 12px 70px;
+      line-height: 1.55;
+      padding: 14px 12px 72px;
     }
-    .wrap { max-width: 980px; margin: 0 auto; }
+    .app { max-width: 720px; margin: 0 auto; }
 
-    .topbar {
-      background: linear-gradient(135deg, #065f46, #0f172a);
+    .header {
+      background: linear-gradient(180deg, #0d1a2c 0%, #09121f 100%);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
     }
-    .topbar h1 { font-size: 1.35rem; }
-    .topbar p { font-size: 0.88rem; color: #cbd5e1; }
-    .role-pill {
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .brand-title-wrap { display: flex; flex-direction: column; gap: 3px; }
+    .title-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .title-line h1 { font-size: 1.25rem; font-weight: 800; }
+    .month-pill {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .subtitle { font-size: 0.82rem; color: var(--muted); }
+    .home-badge {
+      width: 42px; height: 42px;
+      border-radius: 13px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: grid; place-items: center;
+      color: #34d399;
+      flex-shrink: 0;
+    }
+
+    .top-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn {
+      font-family: inherit;
+      border: none;
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
     }
-    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
-    .dot.admin { background: var(--accent); }
-    .dot.co { background: var(--info); }
-
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    @media (min-width: 700px) {
-      .kpis { grid-template-columns: repeat(4, 1fr); }
-    }
-    .kpi {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-    }
-    .kpi span { font-size: 0.78rem; color: var(--muted); display: block; }
-    .kpi strong { font-size: 1.2rem; display: block; margin-top: 4px; }
-    .kpi small { font-size: 0.76rem; color: var(--muted); }
-    .good { color: var(--accent); }
-    .bad { color: var(--danger); }
-
-    .nav {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    @media (max-width: 600px) {
-      .nav { grid-template-columns: repeat(2, 1fr); }
-    }
-    .nav button {
-      background: var(--panel);
+    .btn-green { background: var(--green); color: #032419; }
+    .btn-green:hover { background: var(--green-dark); color: #ecfdf5; }
+    .btn-dark {
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
+    }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-sm { padding: 8px 11px; font-size: 0.82rem; border-radius: 10px; }
+
+    .helper-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 4px 12px;
+    }
+    .helper-text { font-size: 0.82rem; color: var(--muted); }
+    .filters {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .filter-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
     }
-    .nav button.active {
-      background: var(--accent);
-      color: #052e16;
-      border-color: var(--accent);
-    }
+    .filter-btn.active { background: var(--surface-2); color: var(--text); }
 
-    .panel {
-      background: var(--panel);
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 600px) { .stats-strip { grid-template-columns: repeat(4, 1fr); } }
+    .mini-stat {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .mini-stat span { font-size: 0.74rem; color: var(--muted); display: block; }
+    .mini-stat strong { font-size: 1rem; display: block; margin-top: 2px; }
+
+    .cards { display: flex; flex-direction: column; gap: 12px; }
+    .member-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .member-card.paid { border-color: rgba(16, 185, 129, 0.45); }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .identity { display: flex; align-items: center; gap: 12px; }
+    .num-box {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid; place-items: center;
+      font-weight: 800;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .member-name { font-size: 1.05rem; font-weight: 800; }
+    .member-fee { font-size: 0.84rem; color: var(--muted); }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .status-pill.unpaid { background: var(--amber-bg); color: #fbbf24; }
+    .status-pill.paid { background: var(--ok-bg); color: #34d399; }
+
+    .state-bar {
+      background: #09111d;
+      border: 1px solid #192940;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .state-bar.paid { color: #a7f3d0; }
+
+    .admin-drawer {
+      display: none;
+      background: var(--surface);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 18px;
       padding: 16px;
       margin-bottom: 14px;
     }
-    .panel h2 { font-size: 1.05rem; margin-bottom: 12px; }
-    .section { display: none; }
-    .section.active { display: block; }
+    .admin-drawer.open { display: block; }
+    .admin-section { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .admin-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .admin-section h2 { font-size: 0.98rem; margin-bottom: 10px; color: #6ee7b7; }
 
-    .progress-box {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-    .progress-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 8px; }
-    .bar-bg { height: 10px; background: #0f172a; border-radius: 99px; overflow: hidden; }
-    .bar-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.25s; }
-
-    .members-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-    @media (min-width: 600px) { .members-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 860px) { .members-grid { grid-template-columns: repeat(3, 1fr); } }
-
-    .member {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .member.paid { border-color: rgba(16, 185, 129, 0.55); }
-    .member-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .badge {
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 99px;
-    }
-    .badge.ok { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
-    .badge.wait { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
-    .meta { font-size: 0.8rem; color: var(--muted); }
-
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; }
-    th { color: var(--muted); font-size: 0.8rem; }
-
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 0.88rem;
-    }
-    .btn-accent { background: var(--accent); color: #052e16; }
-    .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
-    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
-    @media (min-width: 700px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 560px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
 
     input {
       width: 100%;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
+      border-radius: 11px;
+      padding: 10px 12px;
       font-family: inherit;
       font-size: 0.92rem;
-      margin-bottom: 8px;
     }
-    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: right; }
+    th { color: var(--muted); font-size: 0.78rem; }
 
     .modal-bg {
       position: fixed; inset: 0;
-      background: rgba(2, 6, 23, 0.75);
+      background: rgba(2, 6, 23, 0.78);
       display: none; align-items: center; justify-content: center;
-      padding: 16px; z-index: 99;
+      padding: 14px; z-index: 100;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      background: var(--panel);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 18px;
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
     }
+    .modal h3 { font-size: 1.08rem; margin-bottom: 10px; }
     .iban-box {
       background: var(--bg);
-      border: 1px dashed var(--accent);
+      border: 1px dashed var(--green);
       border-radius: 12px;
-      padding: 12px;
+      padding: 11px;
       text-align: center;
-      margin: 10px 0;
       direction: ltr;
       font-weight: 700;
       color: #6ee7b7;
+      margin: 10px 0;
       word-break: break-all;
     }
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+      resize: vertical;
+    }
+    .row-gap { display: flex; gap: 8px; flex-wrap: wrap; }
     .toast {
       position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      background: var(--text); color: var(--bg);
-      padding: 9px 16px; border-radius: 999px; font-weight: 700; font-size: 0.85rem;
+      background: #ecfdf5; color: #052e16;
+      padding: 9px 16px; border-radius: 999px; font-weight: 800; font-size: 0.84rem;
       display: none; z-index: 200;
     }
-    .lock-note { font-size: 0.85rem; color: var(--muted); }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="topbar">
-      <div>
-        <h1>داشبورد قطّة الاستراحة</h1>
-        <p>الإيجار السنوي 18,000 ر.س • 9 أعضاء × 260 ر.س = 2,340 ر.س شهرياً</p>
-      </div>
-      <div class="row-actions">
-        <div class="role-pill">
-          <span class="dot" id="roleDot"></span>
-          <span id="roleLabel">وضع العضو (عرض ودفع)</span>
+  <div class="app">
+    <header class="header">
+      <div class="brand-row">
+        <div class="brand-title-wrap">
+          <div class="title-line">
+            <h1>استراحة الشباب</h1>
+            <span class="month-pill" id="monthBadge">ديسمبر 2026</span>
+          </div>
+          <p class="subtitle">لوحة إدارة القطّة الشهرية والمصاريف التشغيلية</p>
         </div>
-        <button type="button" class="btn btn-ghost btn-sm" id="authBtn" onclick="openAuthModal()">دخول المشرف / النائب</button>
+        <div class="home-badge" aria-hidden="true">⌂</div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn btn-green" onclick="openSummaryModal()">ملخص للواتساب</button>
+        <button type="button" class="btn btn-dark" id="adminToggleBtn" onclick="handleAdminButton()">وضع المشرف</button>
       </div>
     </header>
 
-    <div class="kpis">
-      <div class="kpi">
+    <div class="stats-strip">
+      <div class="mini-stat">
         <span>الإيجار السنوي / الشهري</span>
-        <strong>18,000 ر.س</strong>
-        <small>الشهري: 1,500 ر.س</small>
+        <strong>18,000 / 1,500</strong>
       </div>
-      <div class="kpi">
+      <div class="mini-stat">
         <span>المحصّل هذا الشهر</span>
-        <strong class="good" id="collectedKpi">0 / 2,340 ر.س</strong>
-        <small id="paidMembersKpi">0 من 9 أعضاء</small>
+        <strong id="collectedStat" style="color:#34d399;">0 / 2,340 ر.س</strong>
       </div>
-      <div class="kpi">
+      <div class="mini-stat">
         <span>المصاريف الشهرية</span>
-        <strong id="expensesKpi">790 ر.س</strong>
-        <small>إيجار + مصاريف: <span id="totalOutKpi">2,290</span> ر.س</small>
+        <strong id="expensesStat">790 ر.س</strong>
       </div>
-      <div class="kpi">
-        <span>الفائض / العجز الشهري</span>
-        <strong id="netKpi">+50 ر.س</strong>
-        <small id="annualReserveKpi">احتياطي سنوي تقديري: 600 ر.س</small>
+      <div class="mini-stat">
+        <span>الفائض / العجز</span>
+        <strong id="netStat">+50 ر.س</strong>
       </div>
     </div>
 
-    <nav class="nav">
-      <button type="button" class="active" data-sec="membersSec">الأعضاء والدفع</button>
-      <button type="button" data-sec="breakdownSec">تفصيل الميزانية</button>
-      <button type="button" data-sec="expensesSec">المصاريف</button>
-      <button type="button" data-sec="adminSec">لوحة المشرف</button>
-    </nav>
+    <div class="helper-bar">
+      <span class="helper-text">اختر اسمك لإتمام التحويل وتوثيق الدفع مباشرة للجميع</span>
+      <div class="filters">
+        <button type="button" class="filter-btn active" data-f="all">الكل</button>
+        <button type="button" class="filter-btn" data-f="paid">مدفوع</button>
+        <button type="button" class="filter-btn" data-f="unpaid">غير مدفوع</button>
+      </div>
+    </div>
 
-    <!-- الأعضاء والدفع -->
-    <section id="membersSec" class="section active">
-      <div class="panel">
-        <div class="progress-box">
-          <div class="progress-head">
-            <span>نسبة تحصيل القطّة الشهرية</span>
-            <strong id="pctText">0%</strong>
-          </div>
-          <div class="bar-bg"><div class="bar-fill" id="pctBar"></div></div>
+    <!-- لوحة المشرف / النائب -->
+    <section class="admin-drawer" id="adminDrawer">
+      <div class="admin-section">
+        <h2>إعدادات الشهر والرموز والآيبان</h2>
+        <div class="grid-2">
+          <input type="text" id="monthInput" placeholder="اسم الشهر (مثال: ديسمبر 2026)" />
+          <input type="text" id="ibanInput" placeholder="رقم الآيبان (SA...)" dir="ltr" />
+          <input type="text" id="adminPinInput" placeholder="رمز المشرف الرئيسي" />
+          <input type="text" id="coPinInput" placeholder="رمز نائب المشرف" />
         </div>
-        <div class="members-grid" id="membersGrid"></div>
+        <button type="button" class="btn btn-green btn-sm" style="margin-top:8px;" onclick="saveConfig()">حفظ الإعدادات</button>
       </div>
-    </section>
 
-    <!-- تفصيل الميزانية -->
-    <section id="breakdownSec" class="section">
-      <div class="panel">
-        <h2>تفصيل الـ 260 ريال لكل عضو</h2>
-        <table>
-          <thead>
-            <tr><th>البند</th><th>المبلغ الشهري</th><th>ملاحظة</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>الإيجار السنوي (موزّع شهرياً)</td><td>1,500 ر.س</td><td>18,000 ÷ 12 (≈ 166.7 ر.س/عضو)</td></tr>
-            <tr><td>القهوة والشاهي</td><td>200 ر.س</td><td>ضمن المصاريف التشغيلية</td></tr>
-            <tr><td>راتب العامل</td><td>200 ر.س</td><td>ضمن المصاريف التشغيلية</td></tr>
-            <tr><td>المنظفات</td><td>90 ر.س</td><td>ضمن المصاريف التشغيلية</td></tr>
-            <tr><td>الكهرباء والماء</td><td>300 ر.س</td><td>ضمن المصاريف التشغيلية</td></tr>
-            <tr><td><strong>إجمالي الالتزامات</strong></td><td id="breakdownOut"><strong>2,290 ر.س</strong></td><td id="breakdownDiff">فائض 50 ر.س من 2,340 ر.س</td></tr>
-          </tbody>
-        </table>
+      <div class="admin-section">
+        <h2>تعديل أسماء الشباب (9 أعضاء)</h2>
+        <div class="grid-2" id="namesInputs"></div>
+        <button type="button" class="btn btn-green btn-sm" style="margin-top:8px;" onclick="saveNames()">حفظ الأسماء</button>
       </div>
-    </section>
 
-    <!-- المصاريف -->
-    <section id="expensesSec" class="section">
-      <div class="panel">
-        <h2>سجل المصاريف الشهرية</h2>
+      <div class="admin-section">
+        <h2>المصاريف الشهرية (الافتراضي 790 ر.س)</h2>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <input type="text" id="expTitleInput" placeholder="البند (مثال: فحم، صيانة)" />
+          <input type="number" id="expAmountInput" placeholder="المبلغ بالريال" />
+        </div>
+        <button type="button" class="btn btn-green btn-sm" style="margin-bottom:10px;" onclick="addExpense()">إضافة مصروف</button>
         <table>
-          <thead>
-            <tr><th>البند</th><th>المبلغ</th><th>إجراء</th></tr>
-          </thead>
+          <thead><tr><th>البند</th><th>المبلغ</th><th></th></tr></thead>
           <tbody id="expensesTbody"></tbody>
         </table>
       </div>
-    </section>
 
-    <!-- لوحة المشرف -->
-    <section id="adminSec" class="section">
-      <div class="panel" id="adminLockedBox">
-        <h2>لوحة المشرف مقفلة</h2>
-        <p class="lock-note" style="margin-bottom:10px;">
-          الدخول متاح للمشرف الرئيسي أو نائب المشرف فقط عبر رمز PIN.
-        </p>
-        <button type="button" class="btn btn-accent" onclick="openAuthModal()">إدخال رمز المشرف / النائب</button>
-      </div>
-
-      <div id="adminUnlockedBox" style="display:none;">
-        <div class="grid-2">
-          <div class="panel">
-            <h2>إضافة مصروف شهري</h2>
-            <input type="text" id="expNameInput" placeholder="اسم البند (مثال: فحم، صيانة)" />
-            <input type="number" id="expCostInput" placeholder="المبلغ بالريال" />
-            <button type="button" class="btn btn-accent" onclick="addExpense()">إضافة المصروف</button>
-          </div>
-
-          <div class="panel">
-            <h2>إعدادات التحويل والرموز</h2>
-            <input type="text" id="ibanEdit" placeholder="رقم الآيبان (SA...)" dir="ltr" />
-            <input type="text" id="adminPinEdit" placeholder="رمز المشرف الرئيسي" />
-            <input type="text" id="coPinEdit" placeholder="رمز نائب المشرف" />
-            <button type="button" class="btn btn-accent" onclick="saveSettings()">حفظ الإعدادات</button>
-          </div>
-        </div>
-
-        <div class="panel">
-          <h2>تعديل أسماء الشباب (9 أعضاء)</h2>
-          <div class="grid-2" id="namesEditGrid"></div>
-          <button type="button" class="btn btn-accent" style="margin-top:6px;" onclick="saveNames()">حفظ الأسماء</button>
-        </div>
-
-        <div class="panel">
-          <h2>إدارة الشهر</h2>
-          <div class="row-actions">
-            <button type="button" class="btn btn-danger" onclick="resetMonthPayments()">تصفير حالات الدفع للشهر الجديد</button>
-            <button type="button" class="btn btn-ghost" onclick="logoutRole()">خروج من وضع الإدارة</button>
-          </div>
+      <div class="admin-section">
+        <h2>إدارة الشهر</h2>
+        <div class="row-gap">
+          <button type="button" class="btn btn-danger btn-sm" onclick="resetPayments()">تصفير حالات الدفع للشهر الجديد</button>
+          <button type="button" class="btn btn-dark btn-sm" onclick="logoutAdmin()">خروج من وضع المشرف</button>
         </div>
       </div>
     </section>
-  </div>
 
-  <!-- نافذة الدفع -->
-  <div class="modal-bg" id="payModal">
-    <div class="modal">
-      <h3>تأكيد دفع القطّة</h3>
-      <p class="meta" style="margin-top:6px;">
-        العضو: <strong id="payMemberName" style="color:var(--text);"></strong> — المبلغ: <strong class="good">260 ر.س</strong>
-      </p>
-      <div class="iban-box" id="payIbanBox"></div>
-      <div class="row-actions" style="margin-bottom:10px;">
-        <button type="button" class="btn btn-ghost btn-sm" style="flex:1;" onclick="copyIban()">نسخ الآيبان</button>
-        <a id="waLink" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="flex:1; text-align:center; text-decoration:none;">إرسال إشعار واتساب</a>
-      </div>
-      <input type="text" id="payRefInput" placeholder="آخر 4 أرقام للتحويل أو ملاحظة (اختياري)" />
-      <div class="row-actions">
-        <button type="button" class="btn btn-accent" style="flex:1;" onclick="confirmPay()">تأكيد: تم الدفع ✓</button>
-        <button type="button" class="btn btn-ghost" onclick="closePayModal()">إغلاق</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- نافذة رمز المشرف -->
-  <div class="modal-bg" id="authModal">
-    <div class="modal">
-      <h3>دخول المشرف أو نائب المشرف</h3>
-      <p class="meta" style="margin:6px 0 10px;">أدخل الرمز السري لفتح صلاحيات التعديل.</p>
-      <input type="password" id="pinInput" placeholder="رمز PIN" />
-      <div class="row-actions">
-        <button type="button" class="btn btn-accent" style="flex:1;" onclick="loginPin()">دخول</button>
-        <button type="button" class="btn btn-ghost" onclick="closeAuthModal()">إلغاء</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-  <script>
-    const ANNUAL_RENT = 18000;
-    const MONTHLY_RENT = ANNUAL_RENT / 12; // 1500
-    const SHARE = 260;
-    const MEMBERS_COUNT = 9;
-    const TARGET_COLLECT = SHARE * MEMBERS_COUNT; // 2340
-
-    const DEFAULT_NAMES = [
-      "خالد", "متعب", "عبدالعزيز", "بندر", "رايد",
-      "سطام", "محمد", "راكان", "بدر"
-    ];
-
-    const DEFAULT_STATE = {
-      iban: "SA00 0000 0000 0000 0000 0000",
-      adminPin: "1234",
-      coAdminPin: "5678",
-      members: DEFAULT_NAMES.map((name, i) => ({
-        id: i + 1, name, paid: false, date: "", ref: ""
-      })),
-      expenses: [
-        { id: 1, title: "القهوة والشاهي", amount: 200 },
-        { id: 2, title: "راتب العامل", amount: 200 },
-        { id: 3, title: "المنظفات", amount: 90 },
-        { id: 4, title: "الكهرباء والماء", amount: 300 }
-      ]
-    };
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem("istiraha_pro_v1");
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        const p = JSON.parse(raw);
-        if (!Array.isArray(p.members) || !Array.isArray(p.expenses)) return structuredClone(DEFAULT_STATE);
-        return { ...structuredClone(DEFAULT_STATE), ...p };
-      } catch {
-        return structuredClone(DEFAULT_STATE);
-      }
-    }
-
-    let state = loadState();
-    let role = sessionStorage.getItem("istiraha_role") || "member"; // member | admin | co
-    let payingId = null;
-
-    function saveState() {
-      try { localStorage.setItem("istiraha_pro_v1", JSON.stringify(state)); } catch {}
-      render();
-    }
-
-    function canManage() {
-      return role === "admin" || role === "co";
-    }
-
-    function toast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.style.display = "block";
-      clearTimeout(window._t);
-      window._t = setTimeout(() => { el.style.display = "none"; }, 2200);
-    }
-
-    // التنقل
-    document.querySelectorAll(".nav button").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.sec).classList.add("active");
-      });
-    });
-
-    function render() {
-      // شارة الصلاحية
-      const dot = document.getElementById("roleDot");
-      const label = document.getElementById("roleLabel");
-      dot.className = "dot" + (role === "admin" ? " admin" : role === "co" ? " co" : "");
-      label.textContent = role === "admin"
-        ? "مشرف رئيسي (تعديل كامل)"
-        : role === "co"
-          ? "نائب مشرف (صلاحية تعديل)"
-          : "وضع العضو (عرض ودفع)";
-
-      document.getElementById("adminLockedBox").style.display = canManage() ? "none" : "block";
-      document.getElementById("adminUnlockedBox").style.display = canManage() ? "block" : "none";
-
-      // KPIs
-      const paidCount = state.members.filter(m => m.paid).length;
-      const collected = paidCount * SHARE;
-      const expensesSum = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
-      const totalOut = MONTHLY_RENT + expensesSum;
-      const net = TARGET_COLLECT - totalOut;
-
-      document.getElementById("collectedKpi").textContent = `${collected.toLocaleString()} / ${TARGET_COLLECT.toLocaleString()} ر.س`;
-      document.getElementById("paidMembersKpi").textContent = `${paidCount} من ${MEMBERS_COUNT} أعضاء`;
-      document.getElementById("expensesKpi").textContent = `${expensesSum.toLocaleString()} ر.س`;
-      document.getElementById("totalOutKpi").textContent = totalOut.toLocaleString();
-
-      const netEl = document.getElementById("netKpi");
-      netEl.textContent = `${net >= 0 ? "+" : ""}${net.toLocaleString()} ر.س`;
-      netEl.className = net >= 0 ? "good" : "bad";
-      document.getElementById("annualReserveKpi").textContent = `احتياطي سنوي تقديري: ${(net * 12).toLocaleString()} ر.س`;
-
-      const pct = Math.round((paidCount / MEMBERS_COUNT) * 100);
-      document.getElementById("pctText").textContent = `${pct}%`;
-      document.getElementById("pctBar").style.width = `${pct}%`;
-
-      document.getElementById("breakdownOut").innerHTML = `<strong>${totalOut.toLocaleString()} ر.س</strong>`;
-      document.getElementById("breakdownDiff").textContent = net >= 0
-        ? `فائض ${net} ر.س من ${TARGET_COLLECT.toLocaleString()} ر.س`
-        : `عجز ${Math.abs(net)} ر.س عن ${TARGET_COLLECT.toLocaleString()} ر.س`;
-
-      // الأعضاء
-      const grid = document.getElementById("membersGrid");
-      grid.innerHTML = "";
-      state.members.forEach(m => {
-        const div = document.createElement("div");
-        div.className = `member ${m.paid ? "paid" : ""}`;
-        div.innerHTML = `
-          <div class="member-row">
-            <strong>${m.name}</strong>
-            <span class="badge ${m.paid ? "ok" : "wait"}">${m.paid ? "تم الدفع ✓" : "بانتظار الدفع"}</span>
-          </div>
-          <div class="meta">
-            ${m.paid
-              ? `تاريخ: ${m.date}${m.ref ? ` • مرجع: ${m.ref}` : ""}`
-              : `المطلوب: ${SHARE} ر.س (إيجار + مصاريف)`}
-          </div>
-          <div class="row-actions">
-            ${!m.paid
-              ? `<button type="button" class="btn btn-accent btn-sm" style="flex:1;" onclick="openPayModal(${m.id})">دفع / تأكيد التحويل</button>`
-              : canManage()
-                ? `<button type="button" class="btn btn-ghost btn-sm" style="flex:1;" onclick="toggleUnpaid(${m.id})">إلغاء التأكيد</button>`
-                : `<span class="meta">مسجّل في الكشف</span>`
-            }
-          </div>
-        `;
-        grid.appendChild(div);
-      });
-
-      // المصاريف
-      const tbody = document.getElementById("expensesTbody");
-      tbody.innerHTML = state.expenses.map(e => `
-        <tr>
-          <td>${e.title}</td>
-          <td>${Number(e.amount).toLocaleString()} ر.س</td>
-          <td>${canManage()
-            ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteExpense(${e.id})">حذف</button>`
-            : `<span class="meta">للمشرف</span>`}</td>
-        </tr>
-      `).join("");
-
-      // حقول المشرف
-      if (canManage()) {
-        document.getElementById("ibanEdit").value = state.iban;
-        document.getElementById("adminPinEdit").value = state.adminPin;
-        document.getElementById("coPinEdit").value = state.coAdminPin;
-        document.getElementById("namesEditGrid").innerHTML = state.members.map(m => `
-          <input type="text" data-mid="${m.id}" value="${m.name}" />
-        `).join("");
-      }
-    }
-
-    function openPayModal(id) {
-      payingId = id;
-      const m = state.members.find(x => x.id === id);
-      document.getElementById("payMemberName").textContent = m.name;
-      document.getElementById("payIbanBox").textContent = state.iban;
-      document.getElementById("payRefInput").value = "";
-      const msg = encodeURIComponent(`مرحباً، تم تحويل قطّة الاستراحة (260 ر.س) باسم: ${m.name}`);
-      document.getElementById("waLink").href = `https://wa.me/?text=${msg}`;
-      document.getElementById("payModal").classList.add("open");
-    }
-    function closePayModal() { document.getElementById("payModal").classList.remove("open"); payingId = null; }
-
-    function copyIban() {
-      navigator.clipboard?.writeText(state.iban).then(() => toast("تم نسخ الآيبان"));
-    }
-
-    function confirmPay() {
-      if (!payingId) return;
-      const ref = document.getElementById("payRefInput").value.trim();
-      const date = new Date().toLocaleDateString("ar-SA");
-      state.members = state.members.map(m => m.id === payingId ? { ...m, paid: true, date, ref } : m);
-      closePayModal();
-      saveState();
-      toast("تم تسجيل الدفع");
-    }
-
-    function toggleUnpaid(id) {
-      if (!canManage()) return;
-      state.members = state.members.map(m => m.id === id ? { ...m, paid: false, date: "", ref: "" } : m);
-      saveState();
-    }
-
-    function openAuthModal() {
-      document.getElementById("pinInput").value = "";
-      document.getElementById("authModal").classList.add("open");
-    }
-    function closeAuthModal() { document.getElementById("authModal").classList.remove("open"); }
-
-    function loginPin() {
-      const pin = document.getElementById("pinInput").value.trim();
-      if (pin === state.adminPin) {
-        role = "admin";
-      } else if (pin === state.coAdminPin) {
-        role = "co";
-      } else {
-        toast("الرمز غير صحيح");
-        return;
-      }
-      sessionStorage.setItem("istiraha_role", role);
-      closeAuthModal();
-      render();
-      toast("تم فتح صلاحيات الإدارة");
-    }
-
-    function logoutRole() {
-      role = "member";
-      sessionStorage.removeItem("istiraha_role");
-      render();
-      toast("تم الخروج من وضع الإدارة");
-    }
-
-    function addExpense() {
-      if (!canManage()) return;
-      const title = document.getElementById("expNameInput").value.trim();
-      const amount = Number(document.getElementById("expCostInput").value);
-      if (!title || amount <= 0) return;
-      state.expenses.push({ id: Date.now(), title, amount });
-      document.getElementById("expNameInput").value = "";
-      document.getElementById("expCostInput").value = "";
-      saveState();
-      toast("تمت إضافة المصروف");
-    }
-
-    function deleteExpense(id) {
-      if (!canManage()) return;
-      state.expenses = state.expenses.filter(e => e.id !== id);
-      saveState();
-    }
-
-    function saveSettings() {
-      if (!canManage()) return;
-      const iban = document.getElementById("ibanEdit").value.trim();
-      const adminPin = document.getElementById("adminPinEdit").value.trim();
-      const coPin = document.getElementById("coPinEdit").value.trim();
-      if (iban) state.iban = iban;
-      if (role === "admin") {
-        if (adminPin) state.adminPin = adminPin;
-        if (coPin) state.coAdminPin = coPin;
-      }
-      saveState();
-      toast("تم حفظ الإعدادات");
-    }
-
-    function saveNames() {
-      if (!canManage()) return;
-      document.querySelectorAll("#namesEditGrid input").forEach(inp => {
-        const id = Number(inp.dataset.mid);
-        const val = inp.value.trim();
-        if (val) {
-          const m = state.members.find(x => x.id === id);
-          if (m) m.name = val;
-        }
-      });
-      saveState();
-      toast("تم حفظ الأسماء");
-    }
-
-    function resetMonthPayments() {
-      if (!canManage()) return;
-      if (!confirm("تصفير حالات الدفع لجميع الشباب لبداية شهر جديد؟")) return;
-      state.members = state.members.map(m => ({ ...m, paid: false, date: "", ref: "" }));
-      saveState();
-      toast("تم تصفير الشهر");
-    }
-
-    render();
-  </script>
-</body>
-</html>
+    <div class="cards" id="membersCards"></div>
