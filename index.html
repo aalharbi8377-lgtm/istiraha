@@ -13,7 +13,6 @@
       --border: #e2e8f0;
       --primary: #0f766e;
       --primary-dark: #115e59;
-      --primary-light: #ccfbf1;
       --success: #16a34a;
       --success-bg: #dcfce7;
       --warning: #d97706;
@@ -53,13 +52,13 @@
     .tab-btn {
       background: var(--card);
       border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 10px 8px;
+      color: var(--text);
+      padding: 11px 8px;
       border-radius: 12px;
       font-weight: 700;
       font-size: 0.9rem;
       cursor: pointer;
-      transition: 0.2s;
+      touch-action: manipulation;
     }
     .tab-btn.active {
       background: var(--primary);
@@ -84,7 +83,7 @@
       text-align: center;
     }
     .stat-card span { display: block; font-size: 0.8rem; color: var(--muted); }
-    .stat-card strong { display: block; font-size: 1.15rem; margin-top: 4px; color: var(--text); }
+    .stat-card strong { display: block; font-size: 1.15rem; margin-top: 4px; }
     .stat-card.accent strong { color: var(--primary); }
     .stat-card.ok strong { color: var(--success); }
     .stat-card.bad strong { color: var(--danger); }
@@ -141,7 +140,6 @@
       padding: 12px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
       gap: 10px;
     }
     .member-card.paid { border-color: #bbf7d0; background: #f0fdf4; }
@@ -162,6 +160,7 @@
     .status-badge.paid { background: var(--success-bg); color: var(--success); }
     .status-badge.unpaid { background: var(--warning-bg); color: var(--warning); }
     .member-meta { font-size: 0.8rem; color: var(--muted); }
+
     .btn {
       font-family: inherit;
       border: none;
@@ -170,10 +169,9 @@
       font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
-      transition: 0.15s;
+      touch-action: manipulation;
     }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
     .btn-danger { background: var(--danger-bg); color: var(--danger); }
     .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
@@ -189,7 +187,6 @@
       text-align: right;
     }
     th { color: var(--muted); font-size: 0.82rem; font-weight: 700; }
-    tr:last-child td { border-bottom: none; }
 
     .budget-banner {
       display: flex;
@@ -232,7 +229,6 @@
       color: var(--muted);
     }
 
-    /* Modal */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -250,7 +246,6 @@
       padding: 20px 18px;
       width: 100%;
       max-width: 400px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
     }
     .modal h3 { font-size: 1.15rem; margin-bottom: 10px; }
     .iban-box {
@@ -302,10 +297,9 @@
   <div class="container">
     <header>
       <h1>قطّة الاستراحة الشهرية</h1>
-      <p id="headerSubtitle">متابعة الإيجار، الأعضاء الـ 9، والمصاريف</p>
+      <p>متابعة الإيجار، الأعضاء الـ 9، والمصاريف</p>
     </header>
 
-    <!-- 1. ملخص الاستراحة -->
     <div class="summary-grid">
       <div class="stat-card">
         <span>الإيجار السنوي</span>
@@ -325,14 +319,12 @@
       </div>
     </div>
 
-    <!-- التبويبات -->
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('membersTab', this)">الأعضاء (9)</button>
-      <button class="tab-btn" onclick="switchTab('expensesTab', this)">المصاريف</button>
-      <button class="tab-btn" onclick="switchTab('adminTab', this)">لوحة المشرف</button>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="membersTab">الأعضاء (9)</button>
+      <button type="button" class="tab-btn" data-tab="expensesTab">المصاريف</button>
+      <button type="button" class="tab-btn" data-tab="adminTab">لوحة المشرف</button>
     </div>
 
-    <!-- 2. قائمة الـ 9 أشخاص -->
     <section id="membersTab" class="section active">
       <div class="card">
         <h2>
@@ -344,7 +336,6 @@
       </div>
     </section>
 
-    <!-- 4. جدول المصاريف الشهرية -->
     <section id="expensesTab" class="section">
       <div class="card">
         <h2>المصاريف الشهرية (من أصل 840 ر.س)</h2>
@@ -365,13 +356,12 @@
       </div>
     </section>
 
-    <!-- 5. لوحة المشرف -->
     <section id="adminTab" class="section">
       <div class="card">
         <h2>تعديل رقم الآيبان</h2>
         <div class="form-row">
           <input type="text" id="ibanInput" placeholder="SA00 0000 0000 0000 0000 0000" dir="ltr" />
-          <button class="btn btn-primary" onclick="saveIban()">حفظ الآيبان</button>
+          <button type="button" class="btn btn-primary" onclick="saveIban()">حفظ الآيبان</button>
         </div>
       </div>
 
@@ -380,4 +370,278 @@
         <form id="addExpenseForm" class="form-row">
           <input type="text" id="expTitle" placeholder="مثال: راتب عامل، كهرباء، ماء، أغراض" required />
           <input type="number" id="expAmount" placeholder="المبلغ (ر.س)" required />
-          <button type="
+          <button type="submit" class="btn btn-primary">إضافة</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>تعديل أسماء الـ 9 أشخاص</h2>
+        <div id="editMembersList"></div>
+        <button type="button" class="btn btn-primary" style="width:100%; margin-top:8px;" onclick="saveMemberNames()">حفظ جميع الأسماء</button>
+      </div>
+
+      <div class="card">
+        <h2>بداية شهر جديد</h2>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:10px;">
+          يصفّر حالة دفع جميع الأعضاء الـ 9 إلى "غير مدفوع" ويمسح تواريخ الدفع لبدء شهر جديد.
+        </p>
+        <button type="button" class="btn btn-danger" style="width:100%; margin-bottom:8px;" onclick="resetMonth()">تصفير حالات الدفع للشهر الجديد</button>
+        <button type="button" class="btn btn-outline" style="width:100%;" onclick="resetAllData()">إعادة ضبط جميع البيانات الافتراضية</button>
+      </div>
+    </section>
+
+    <p class="note">مجموع القطة (9 × 260 = 2,340 ر.س) − الإيجار الشهري (1,500 ر.س) = 840 ر.س للمصاريف</p>
+  </div>
+
+  <div class="modal-overlay" id="payModal">
+    <div class="modal">
+      <h3>تأكيد دفع القطّة</h3>
+      <p style="font-size:0.95rem;">
+        العضو: <strong id="modalMemberName"></strong><br />
+        المبلغ المطلوب: <strong style="color:var(--primary);">260 ريال</strong>
+      </p>
+      <div class="iban-box">
+        <code id="modalIban"></code>
+        <button type="button" class="btn btn-outline btn-sm" onclick="copyIban()">نسخ رقم الآيبان</button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" onclick="confirmPayment()">تأكيد التحويل ✓</button>
+        <button type="button" class="btn btn-outline" onclick="closeModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const MONTHLY_FEE = 260;
+    const MONTHLY_RENT = 1500;
+    const EXPENSE_POOL = (9 * MONTHLY_FEE) - MONTHLY_RENT; // 840
+
+    function createDefaultState() {
+      return {
+        iban: "SA00 0000 0000 0000 0000 0000",
+        members: Array.from({ length: 9 }, (_, i) => ({
+          id: i + 1,
+          name: `عضو ${i + 1}`,
+          paid: false,
+          date: ""
+        })),
+        expenses: [
+          { id: 1, title: "راتب عامل", amount: 300 },
+          { id: 2, title: "فاتورة كهرباء", amount: 250 },
+          { id: 3, title: "فاتورة ماء", amount: 90 },
+          { id: 4, title: "أغراض ومقاضي", amount: 150 }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem("istiraha_v3");
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.members) || !Array.isArray(parsed.expenses)) {
+          return createDefaultState();
+        }
+        return parsed;
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let selectedMemberId = null;
+
+    function initTabs() {
+      const buttons = document.querySelectorAll(".tab-btn");
+      const sections = document.querySelectorAll(".section");
+      buttons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-tab");
+          buttons.forEach(b => b.classList.remove("active"));
+          sections.forEach(s => s.classList.remove("active"));
+          btn.classList.add("active");
+          const targetSection = document.getElementById(targetId);
+          if (targetSection) targetSection.classList.add("active");
+        });
+      });
+    }
+
+    function save() {
+      try {
+        localStorage.setItem("istiraha_v3", JSON.stringify(state));
+      } catch (e) {}
+      render();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2200);
+    }
+
+    function render() {
+      const totalExpenses = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const diff = EXPENSE_POOL - totalExpenses;
+
+      const remCard = document.getElementById("remainingCard");
+      document.getElementById("remainingBudget").textContent = `${diff} ر.س`;
+      remCard.className = `stat-card ${diff >= 0 ? "ok" : "bad"}`;
+
+      const banner = document.getElementById("budgetBanner");
+      banner.className = `budget-banner ${diff >= 0 ? "ok" : "bad"}`;
+      banner.innerHTML = `<span>${diff >= 0 ? "الفائض المتبقي" : "عجز في الميزانية"}</span><span>${Math.abs(diff)} ر.س</span>`;
+
+      const paidCount = state.members.filter(m => m.paid).length;
+      document.getElementById("paidCountText").textContent = `${paidCount} / 9 مدفوع`;
+      document.getElementById("progressBar").style.width = `${(paidCount / 9) * 100}%`;
+
+      const grid = document.getElementById("membersGrid");
+      grid.innerHTML = "";
+      state.members.forEach(m => {
+        const card = document.createElement("div");
+        card.className = `member-card ${m.paid ? "paid" : ""}`;
+        card.innerHTML = `
+          <div class="member-top">
+            <span class="member-name">${m.name}</span>
+            <span class="status-badge ${m.paid ? "paid" : "unpaid"}">${m.paid ? "مدفوع ✅" : "غير مدفوع ⏳"}</span>
+          </div>
+          <div class="member-meta">${m.paid ? `تاريخ الدفع: ${m.date}` : "المبلغ المطلوب: 260 ر.س"}</div>
+          ${m.paid
+            ? `<button type="button" class="btn btn-outline btn-sm" onclick="toggleUnpaid(${m.id})">إلغاء الدفع</button>`
+            : `<button type="button" class="btn btn-primary btn-sm" onclick="openPayModal(${m.id})">ادفع / أكّد التحويل</button>`
+          }
+        `;
+        grid.appendChild(card);
+      });
+
+      const expBody = document.getElementById("expensesBody");
+      expBody.innerHTML = "";
+      if (state.expenses.length === 0) {
+        expBody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted);">لا توجد مصاريف مسجلة</td></tr>`;
+      } else {
+        state.expenses.forEach(e => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${e.title}</td>
+            <td><strong>${e.amount} ر.س</strong></td>
+            <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteExpense(${e.id})">حذف</button></td>
+          `;
+          expBody.appendChild(tr);
+        });
+      }
+
+      document.getElementById("ibanInput").value = state.iban || "";
+      const editList = document.getElementById("editMembersList");
+      editList.innerHTML = "";
+      state.members.forEach((m, idx) => {
+        const row = document.createElement("div");
+        row.className = "member-edit-row";
+        row.innerHTML = `
+          <span>${idx + 1}</span>
+          <input type="text" data-id="${m.id}" value="${m.name}" />
+        `;
+        editList.appendChild(row);
+      });
+    }
+
+    function openPayModal(id) {
+      selectedMemberId = id;
+      const m = state.members.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById("modalMemberName").textContent = m.name;
+      document.getElementById("modalIban").textContent = state.iban;
+      document.getElementById("payModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("payModal").classList.remove("open");
+      selectedMemberId = null;
+    }
+
+    function copyIban() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(state.iban).then(() => showToast("تم نسخ رقم الآيبان"));
+      } else {
+        showToast("انسخ الآيبان يدوياً من المربع");
+      }
+    }
+
+    function confirmPayment() {
+      if (!selectedMemberId) return;
+      const today = new Date().toLocaleDateString("ar-SA");
+      state.members = state.members.map(m =>
+        m.id === selectedMemberId ? { ...m, paid: true, date: today } : m
+      );
+      closeModal();
+      save();
+      showToast("تم تأكيد الدفع ✅");
+    }
+
+    function toggleUnpaid(id) {
+      state.members = state.members.map(m =>
+        m.id === id ? { ...m, paid: false, date: "" } : m
+      );
+      save();
+    }
+
+    function saveIban() {
+      const val = document.getElementById("ibanInput").value.trim();
+      if (!val) return;
+      state.iban = val;
+      save();
+      showToast("تم حفظ رقم الآيبان");
+    }
+
+    function saveMemberNames() {
+      document.querySelectorAll("#editMembersList input").forEach(inp => {
+        const id = Number(inp.dataset.id);
+        const name = inp.value.trim();
+        if (name) {
+          const m = state.members.find(x => x.id === id);
+          if (m) m.name = name;
+        }
+      });
+      save();
+      showToast("تم حفظ أسماء الـ 9 أشخاص");
+    }
+
+    document.getElementById("addExpenseForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const title = document.getElementById("expTitle").value.trim();
+      const amount = Number(document.getElementById("expAmount").value);
+      if (!title || amount <= 0) return;
+      state.expenses.push({ id: Date.now(), title, amount });
+      document.getElementById("expTitle").value = "";
+      document.getElementById("expAmount").value = "";
+      save();
+      showToast("تمت إضافة المصروف");
+    });
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      save();
+    }
+
+    function resetMonth() {
+      if (!confirm("تصفير حالة دفع جميع الأعضاء للشهر الجديد؟")) return;
+      state.members = state.members.map(m => ({ ...m, paid: false, date: "" }));
+      save();
+      showToast("تم تصفير الحالات");
+    }
+
+    function resetAllData() {
+      if (!confirm("إعادة ضبط الأسماء والآيبان والمصاريف للوضع الافتراضي؟")) return;
+      state = createDefaultState();
+      save();
+      showToast("تمت إعادة الضبط");
+    }
+
+    initTabs();
+    render();
+  </script>
+</body>
+</html>
