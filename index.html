@@ -156,7 +156,7 @@ async function initDb(){
   if(window.__FAKEDB){uid=window.__UID||"u1";return window.__FAKEDB}
   const V="https://www.gstatic.com/firebasejs/10.12.2/";
   let A,F,U;try{[A,F,U]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-firestore.js"),import(V+"firebase-auth.js")])}catch(e){throw new Error("تحميل مكتبة Firebase فشل: "+(e&&e.message||e))}
-  const app=A.initializeApp(FB),fs=F.getFirestore(app),au=U.getAuth(app);
+  const app=A.initializeApp(FB),fs=F.getFirestore(app),au=U.initializeAuth(app,{persistence:[U.indexedDBLocalPersistence,U.browserLocalPersistence,U.inMemoryPersistence]});
   let cred;try{cred=await U.signInAnonymously(au)}catch(e){throw new Error("تسجيل الدخول المجهول فشل: "+(e&&(e.code||e.message)||e))}
   uid=cred.user.uid;
   const snap=s=>({exists:s.exists(),data:()=>s.data(),id:s.id});
