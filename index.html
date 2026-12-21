@@ -144,7 +144,7 @@ const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 
 /* ============ الحالة ============ */
-let db=null,uid=null,S={...DEF},ownerH=null,subDoc=null,loaded={m:false,a:false,s:false,r:false},sExists=false,tickBusy=false,offline=false;
+let db=null,uid=null,S={...DEF},ownerH=null,subDoc=null,loaded={m:false,a:false,s:false,r:false},sExists=false,tickBusy=false,pres={},presSub=false,offline=false;
 let members={},pays={},buys=[],polls=[],votes={},events=[],spins=[],motm={},rents=[],logs=[],alogs=[];
 let meId=LS.get("ist_me"),meH=LS.get("ist_mh"),admH=LS.get("ist_adm");
 let tab="home",gateTab="in",selMonth=null,spinning=false,wheelRot=0,toastT=null,nm1=false,rcptData=null,rcptName="";
@@ -450,7 +450,7 @@ function adminView(){
    ${pp.map(([key,p])=>`<div class="row"><span class="g"><b>${esc((members[p.mid]||{}).name||"-")}</b> <span class="sm mu">دفعة ${mname(p.month)}</span></span><button class="btn g s" data-a="payok" data-k="${key}">اعتماد</button><button class="btn d s" data-a="payno" data-k="${key}">رفض</button></div>`).join("")}
    ${pb.map(b=>`<div class="row"><span class="g"><b>${esc(b.title)}</b> ${nf(b.amount)} ر.س <span class="sm mu">${esc(b.who)}</span></span>${b.hasReceipt?`<button class="btn s" data-a="rcpt" data-id="${b.id}">فاتورة</button>`:""}<button class="btn g s" data-a="buyok" data-id="${b.id}">اعتماد</button><button class="btn d s" data-a="buyno" data-id="${b.id}">رفض</button></div>`).join("")}
    ${pm.length+pp.length+pb.length?"":'<div class="mu sm">لا شيء معلّق.</div>'}</div>
-  <div class="card c12"><h2>الأعضاء (${ms.length})</h2>${ms.map(m=>`<div class="row" style="flex-wrap:wrap">${av(m,38)}<div class="g"><b>${esc(m.name)}</b> ${m.isSub?'<span class="pill ok">مشرف</span>':""} ${m.status==="suspended"?'<span class="pill wait">موقوف</span>':""}</div>
+  <div class="card c12"><h2>الأعضاء (${ms.length})</h2>${ms.map(m=>`<div class="row" style="flex-wrap:wrap">${av(m,38)}<div class="g"><b>${esc(m.name)}</b> ${m.isSub?'<span class="pill ok">مشرف</span>':""} ${m.status==="suspended"?'<span class="pill wait">موقوف</span>':""}${own?`<div style="margin-top:2px">${seenText(m.id)}</div>`:""}</div>
    <span style="display:flex;gap:4px;flex-wrap:wrap"><button class="btn s" data-a="suspend" data-id="${m.id}">${m.status==="suspended"?"تفعيل":"إيقاف مؤقت"}</button>${own?`<button class="btn s" data-a="togsub" data-id="${m.id}">${m.isSub?"إلغاء الإشراف":"تعيين مشرف"}</button><label class="btn s" for="ph_${m.id}">صورة</label><input id="ph_${m.id}" data-ph="${m.id}" type="file" accept="image/*" hidden><button class="btn s" data-a="resetpin" data-id="${m.id}">إعادة الرمز</button><button class="btn d s" data-a="delmem" data-id="${m.id}">حذف</button>`:""}</span></div>`).join("")||'<div class="mu sm">لا أعضاء بعد.</div>'}</div>
   <div class="card c6"><h2>ملخص الواتساب والتقارير</h2><div class="fr"><button class="btn g" data-a="wa">ملخص واتساب</button><button class="btn" data-a="report">تقرير PDF</button><button class="btn" data-a="excel">Excel</button></div></div>
   ${own?`<div class="card c6"><h2>ترتيب الالتزام بالدفع (للمالك فقط)</h2>${cm.map((x,i)=>`<div class="row"><b>${i+1}</b><span class="g">${esc(x.m.name)}</span><span class="sm mu">${x.paid} من ${x.of}</span><b>${Math.round(x.pc*100)}%</b></div>`).join("")||'<div class="mu sm">لا بيانات</div>'}</div>
@@ -476,6 +476,9 @@ function adminView(){
 /* ============ الرسم الرئيسي ============ */
 const TABS=()=>[["home","الرئيسية"],["pay","الدفعات"],["buy","المشتريات"],["vote","التصويت"],["youth","الشباب"],...(isAdm()?[["reports","التقارير"],["admin","المشرف"]]:[])];
 function pendingCount(){return Object.values(members).filter(m=>m.status==="pending").length+Object.values(pays).filter(p=>p.status==="pending").length+buys.filter(b=>b.status==="pending").length}
+function beat(){const m=me();if(!db||!m||document.visibilityState!=="visible")return;put("presence/"+m.id,{t:Date.now()},false)}
+function ensurePresence(){if(presSub||!db||!(role()==="owner"&&admH))return;presSub=true;db.collection("presence").onSnapshot(sn=>{pres={};sn.docs.forEach(d=>pres[d.id]=d.data().t||0);sched()},e=>console.warn("presence",e))}
+function seenText(id){const t=pres[id];if(!t)return'<span class="sm mu">لم يدخل بعد</span>';const d=Date.now()-t;if(d<18e4)return'<span class="pill ok">● متصل الآن</span>';const mn=Math.floor(d/6e4),h=Math.floor(mn/60),dd=Math.floor(h/24);return'<span class="sm mu">آخر ظهور: قبل '+(dd?dd+" يوم":h?h+" ساعة":mn+" دقيقة")+"</span>"}
 function autoTick(){
   if(tickBusy||!db||!sExists||!loaded.r||!loaded.m)return;
   const cur=mkey();
@@ -495,7 +498,7 @@ function render(){
   if(!loaded.m||!loaded.a||!loaded.s){root.innerHTML='<div class="gate"><div class="card mu">جارٍ التحميل...</div></div>';return}
   if(meId&&!me()){const m=members[meId];if(!m||m.pinHash!==meH){/* رُفض أو حُذف */if(loaded.m&&!m){LS.del("ist_me");LS.del("ist_mh");meId=meH=null}}}
   if(admH&&!role()){LS.del("ist_adm");admH=null}
-  autoTick();
+  autoTick();ensurePresence();
   const m=me();let html;
   if(!m&&!isAdm())html=gateView();
   else if(m&&m.status==="pending"&&!isAdm())html=pendingView();
@@ -628,7 +631,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="
   L("motm",d=>{motm={};d.forEach(x=>motm[x.id]=x.data())});
   L("rents",d=>{rents=d.map(x=>({id:x.id,...x.data()}));loaded.r=true});
   L("adminlog",d=>{alogs=d.map(x=>x.data())});
-  setInterval(()=>{if(tab==="vote")sched()},60000);
+  setInterval(()=>{if(tab==="vote"||tab==="admin")sched()},60000);
+  setInterval(beat,120000);document.addEventListener("visibilitychange",beat);setTimeout(beat,2500);
 })();
 </script>
 </body>
