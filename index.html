@@ -59,9 +59,9 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:7px 6px
 .tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
 .foot{text-align:center;color:var(--mu);font-size:12.5px;margin-top:26px;line-height:1.9}.foot b{color:var(--fg)}
 .gate{max-width:420px;margin:40px auto;padding:0 16px}
-.overlay{position:fixed;inset:0;background:#000c;z-index:50;overflow:auto;padding:16px}
-.sheet{max-width:760px;margin:0 auto}
-.tools{max-width:760px;margin:0 auto 10px;display:flex;gap:8px;padding:8px}
+.overlay{position:fixed;inset:0;background:#000c;z-index:50;overflow:auto;overflow-x:hidden;padding:16px;box-sizing:border-box}
+.sheet{max-width:760px;margin:0 auto;box-sizing:border-box;width:100%;min-width:0}
+.tools{max-width:760px;margin:0 auto 10px;display:flex;gap:8px;padding:8px 0;flex-wrap:wrap;box-sizing:border-box}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--pn2);border:1px solid var(--bd);padding:10px 18px;border-radius:12px;z-index:99}
 .wheelbox{position:relative;width:min(320px,86vw);margin:0 auto}
 .wheelbox .ptr{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:24px solid var(--gold);z-index:2}
@@ -86,7 +86,8 @@ textarea.wa{min-height:300px;line-height:1.8}
 .f1{border:3px solid #b8860b;padding:5px}.f2{border:1px solid #e2b93b;position:relative;overflow:hidden}
 .cn{position:absolute;width:26px;height:26px;border:2px solid #b8860b}
 .cn.a{top:6px;right:6px;border-left:0;border-bottom:0}.cn.b{top:6px;left:6px;border-right:0;border-bottom:0}.cn.c{bottom:6px;right:6px;border-left:0;border-top:0}.cn.d{bottom:6px;left:6px;border-right:0;border-top:0}
-.rh{background:linear-gradient(135deg,#0b1430,#232a6b 60%,#0e6e73);color:#fff;text-align:center;padding:26px 20px 20px}
+.rh{background:linear-gradient(135deg,#0b1430,#232a6b 60%,#0e6e73);color:#fff;text-align:center;padding:26px 20px 52px}
+.rrow{display:flex;justify-content:center;flex-wrap:wrap;margin:-28px 8px 4px;position:relative}.rrow .av{border:3px solid #fff;margin-inline:-5px;box-shadow:0 2px 8px #0003;object-fit:cover;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;border-radius:50%;box-sizing:content-box}
 .rh small{letter-spacing:.2em;color:#e2b93b;font-size:11px}.rh h1{margin:4px 0 2px;font-size:26px}
 .rh .m{display:inline-block;margin-top:8px;border:1px solid #e2b93b;color:#e2b93b;border-radius:99px;padding:2px 18px;font-weight:600}
 .gl{height:5px;background:linear-gradient(90deg,#b8860b,#e2b93b,#b8860b)}
@@ -98,10 +99,10 @@ textarea.wa{min-height:300px;line-height:1.8}
 .rst{display:flex;align-items:center;gap:10px;margin:14px 0 6px;font-weight:700}.rst:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#e2b93b,transparent)}
 .rrent{background:#f6f3e7;border:1px solid #eadfb3;border-radius:8px;padding:8px 12px;font-size:13px}
 .sheet table{color:#0b1430;font-size:13px}.sheet th{background:#f1f3fa;color:#5b6685;font-weight:600}.sheet th,.sheet td{border-color:#e3e7f0;padding:6px 8px}
-.rcols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.sheet table{width:100%;table-layout:fixed;word-break:break-word}.f2,.rb{min-width:0}
 .rsig{text-align:center;padding:16px 10px 20px;margin-top:10px;border-top:1px solid #e3e7f0}.rsig .n{font-size:17px;font-weight:700}.rsig .s{color:#5b6685;font-size:12.5px;line-height:1.9}.rsig .d{color:#b8860b;font-weight:700;margin-top:2px}
 .pok{color:#0f9d6a;font-weight:600}.pno{color:#d6455d;font-weight:600}
-@media(max-width:480px){.kp{grid-template-columns:1fr 1fr}.rcols{grid-template-columns:1fr}.rb{padding:14px}}
+@media(max-width:480px){.kp{grid-template-columns:1fr 1fr}.rcols{grid-template-columns:minmax(0,1fr)}.rb{padding:14px}.rrow .av{width:36px!important;height:36px!important;margin-inline:-4px}.rh h1{font-size:22px}}
 @media(max-width:900px){
  .app{display:block}
  nav.side{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;overflow-x:auto;padding:8px 10px;border-left:0;border-bottom:1px solid var(--bd);gap:4px}
@@ -426,9 +427,9 @@ function waText(k){
 function reportHtml(k){
   const ac=actives(),bs=buys.filter(b=>b.month===k&&b.status!=="pending"),ct=catTotals(k),p=ac.filter(x=>pst(k,x.id)==="paid"),u=ac.filter(x=>pst(k,x.id)!=="paid");
   const bal=k===S.monthKey?cash():carry(k)+net(k);
-  return`<div class="tools"><button class="btn p" data-a="doprint">حفظ / طباعة</button><button class="btn" data-a="closerep">إغلاق</button></div>
+  return`<div class="tools"><button class="btn p" data-a="dopdf" id="pdfbtn">تحميل PDF / مشاركة</button><button class="btn" data-a="doprint">طباعة</button><button class="btn" data-a="closerep">إغلاق</button></div>
   <div class="sheet"><div class="f1"><div class="f2"><i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i>
-  <div class="rh"><small>تقرير شهري</small><h1>${esc(S.title)}</h1><div style="opacity:.8;font-size:12.5px">دفعة الاستراحة الشهرية والمشتريات</div><span class="m">${mname(k)}</span></div><div class="gl"></div>
+  <div class="rh"><small>تقرير شهري</small><h1>${esc(S.title)}</h1><div style="opacity:.8;font-size:12.5px">دفعة الاستراحة الشهرية والمشتريات</div><span class="m">${mname(k)}</span></div><div class="rrow">${ac.map(m=>av(m,44)).join("")}</div><div class="gl"></div>
   <div class="rb"><div class="kp"><div><b>${nf(collected(k))}</b><span>المحصّل من ${nf(target())}</span></div><div><b>${nf(spent(k))}</b><span>المصروفات</span></div><div><b>${nf(bal)}</b><span>رصيد الصندوق</span></div><div><b>${nf(reserved())}</b><span>محجوز للإيجار</span></div></div>
   <div class="rrent">الإيجار القادم: <b>${nf(S.rentPayment)} ر.س</b> بتاريخ ${fmtD(S.rentNext)} · باقي <b>${Math.max(0,daysTo(S.rentNext))}</b> يوم · الرصيد المرحّل: ${nf(carry(k))} ر.س${rentOut(k)?" · إيجار مدفوع هذا الشهر: "+nf(rentOut(k)):""}</div>
   <div class="rst">دفعة الاستراحة الشهرية</div>
@@ -590,6 +591,18 @@ const A={
   report(){const k=selMonth||S.monthKey,o=$("#printArea");o.innerHTML=reportHtml(k);o.style.display="block"},
   closerep(){$("#printArea").style.display="none"},
   doprint(){window.print()},
+  async dopdf(){const b=$("#pdfbtn"),sh=$("#printArea .sheet");if(!sh||pdfBusy)return;pdfBusy=true;const t0=b?b.textContent:"";if(b)b.textContent="جاري التجهيز…";
+    try{await loadLib("html2canvas","https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");await loadLib("jspdf","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+      if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+      const cv=await window.html2canvas(sh,{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false,windowWidth:900,onclone:d=>{const z=d.querySelector("#printArea .sheet");if(z){z.style.width="760px";z.style.maxWidth="760px"}d.querySelectorAll("*").forEach(e=>{e.style.letterSpacing="normal"})}});
+      const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"mm",format:"a4",orientation:"p"}),W=210,H=297,m=0,iw=W-m*2,ih=cv.height*iw/cv.width;
+      const img=cv.toDataURL("image/jpeg",.92);
+      if(ih<=H){pdf.addImage(img,"JPEG",m,0,iw,ih)}else{const ph=Math.floor(cv.width*H/W);let y=0,first=true;while(y<cv.height){const h=Math.min(ph,cv.height-y),pc=document.createElement("canvas");pc.width=cv.width;pc.height=h;const cx=pc.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,pc.width,h);cx.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);if(!first)pdf.addPage();pdf.addImage(pc.toDataURL("image/jpeg",.92),"JPEG",0,0,W,h*W/cv.width);first=false;y+=h}}
+      const name="istiraha-"+(selMonth||S.monthKey)+".pdf",blob=pdf.output("blob"),file=new File([blob],name,{type:"application/pdf"});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:S.title});}catch(e){if(e&&e.name!=="AbortError")throw e}}
+      else{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+      alog("حمّل تقرير PDF")}catch(e){console.error(e);toast("تعذر تجهيز الـPDF، جرّب زر الطباعة")}
+    pdfBusy=false;if(b)b.textContent=t0||"تحميل PDF / مشاركة"},
   wa(){if(tab!=="reports"){tab="reports";return render()}const t=(document.getElementById("wa_txt")||{}).value||waCur(selMonth||S.monthKey);window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank")},
   wacopy(){const t=(document.getElementById("wa_txt")||{}).value||"";(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("تم النسخ"),()=>toast("حدد النص وانسخه يدوياً"))},
   wareset(){WA.edited=false;render()},
@@ -624,6 +637,7 @@ const A={
     download("istiraha-backup-"+new Date().toISOString().slice(0,10)+".json",new Blob([JSON.stringify(out)],{type:"application/json"}));alog("نزّل نسخة احتياطية");toast("تم تنزيل النسخة")}
 };
 const RESTORE=["settings","members","payments","purchases","receipts","polls","votes","events","spins","motm","rents","log","adminlog"];
+let pdfBusy=false;const libs={};function loadLib(k,u){if(libs[k])return libs[k];return libs[k]=new Promise((res,rej)=>{const e=document.createElement('script');e.src=u;e.onload=res;e.onerror=()=>{delete libs[k];rej(new Error(k))};document.head.appendChild(e)})}
 let xl=null;function loadX(){if(window.XLSX)return Promise.resolve();return xl||(xl=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)}))}
 
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(!t)return;const f=A[t.dataset.a];if(f){try{const r=f(t);if(r&&r.catch)r.catch(x=>{console.error(x);toast("حدث خطأ")})}catch(x){console.error(x);toast("حدث خطأ")}}});
