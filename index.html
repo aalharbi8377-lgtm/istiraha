@@ -170,13 +170,13 @@ const del=p=>db.doc(p).delete().catch(e=>{console.error(e);toast("تعذر ال�
 
 /* ============ الجلسة والصلاحيات ============ */
 const me=()=>{const m=members[meId];return m&&m.pinHash===meH?m:null};
-const role=()=>{if(!admH)return null;if(ownerH&&admH===ownerH)return"owner";if(subDoc&&subDoc.h&&admH===subDoc.h)return"sub";return null};
+const role=()=>{if(admH){if(ownerH&&admH===ownerH)return"owner";if(subDoc&&subDoc.h&&admH===subDoc.h)return"sub"}const m=me();if(m&&m.isSub&&m.status==="active")return"sub";return null};
 const isAdm=()=>!!role();
 const act=()=>{const m=me();return m&&m.status==="active"};
 const actives=()=>Object.values(members).filter(m=>m.status==="active").sort((a,b)=>(a.ts||0)-(b.ts||0));
 const target=()=>actives().length*S.share;
 const canEdit=m=>m===S.monthKey||role()==="owner"||(S.unlocked||[]).includes(m);
-const whoName=()=>{const r=role();if(r==="owner")return S.ownerName||"المالك";if(r==="sub")return(subDoc&&subDoc.name)||"المشرف";const m=me();return m?m.name:"-"};
+const whoName=()=>{const r=role(),m=me();if(r==="owner"&&admH)return S.ownerName||"المالك";if(m)return m.name;if(r==="sub")return(subDoc&&subDoc.name)||"المشرف";return"-"};
 function alog(text){put("adminlog/"+rid(),{ts:Date.now(),by:whoName(),role:role()||"member",text},false)}
 function toast(t){let e=$(".toast");if(e)e.remove();e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);clearTimeout(toastT);toastT=setTimeout(()=>e.remove(),2600)}
 
@@ -252,13 +252,13 @@ const foot=()=>`<div class="foot">إعداد: <b>أبو سلطان الزغيب�
 /* --- الرئيسية --- */
 function homeView(){
   const m=me(),d=new Date(),k=S.monthKey,pk1=addM(k,-1),coll=collected(k),tg=target(),sp=spent(k),cs=cash(),sr=surplus();
-  const name=m?m.name:(S.ownerName||"المشرف"),days=daysTo(S.rentNext),cover=Math.max(0,Math.min(1,cs/S.rentPayment));
+  const name=m?m.name:(role()==="sub"?((subDoc&&subDoc.name)||"المشرف"):(S.ownerName||"المشرف")),days=daysTo(S.rentNext),cover=Math.max(0,Math.min(1,cs/S.rentPayment));
   const bd=birthdays(d);
   const status=sr>0?`<div class="banner ok">فائض في الصندوق: ${nf(sr)} ر.س بعد حجز الإيجار</div>`:sr<0?`<div class="banner no">عجز عن حجز الإيجار: ${nf(-sr)} ر.س</div>`:`<div class="banner gd">الصندوق متوازن، لا فائض ولا عجز</div>`;
   const prevHas=allMonths().includes(pk1);
   const paid=actives().filter(x=>pst(k,x.id)==="paid"),unp=actives().filter(x=>pst(k,x.id)!=="paid");
   return`<div class="grid">
-  <div class="card me c12" style="display:flex;gap:14px;align-items:center">${av(m||{name},56)}<div style="flex:1;min-width:0"><div style="font-size:20px;font-weight:700">مرحباً، ${esc(name)}</div><div class="mu sm">${greg(d)} · ${hijri(d)}</div></div></div>
+  <div class="card me c12" style="display:flex;gap:14px;align-items:center">${av(m||{name},56)}<div style="flex:1;min-width:0"><div style="font-size:20px;font-weight:700">مرحباً، ${esc(name)}</div><div class="mu sm">${greg(d)} · ${hijri(d)}</div>${m&&m.isSub?'<span class="pill ok" style="margin-top:4px">مشرف</span>':""}</div></div>
   ${bd.map(b=>`<div class="banner gd c12">${b.today?"🎉 اليوم عيد ميلاد "+esc(b.m.name)+"، مبروك!":"قريباً عيد ميلاد "+esc(b.m.name)+" بعد "+b.left+" يوم"}</div>`).join("")}
   <div class="c12">${status}</div>
   <div class="card kpi k1 c3 k"><div class="l">المحصّل هذا الشهر</div><div class="v">${nf(coll)}</div><div class="s">من ${nf(tg)} ر.س</div></div>
@@ -313,7 +313,7 @@ function payView(){
   const rows=actives().map(x=>{const st=pst(k,x.id),mine=me()&&me().id===x.id;let b="";
     if(isAdm()&&ed){if(st==="pending")b=`<button class="btn g s" data-a="payok" data-k="${pk(k,x.id)}">اعتماد</button> <button class="btn d s" data-a="payno" data-k="${pk(k,x.id)}">رفض</button>`;else if(st==="paid")b=`<button class="btn s" data-a="payundo" data-k="${pk(k,x.id)}">إلغاء</button>`;else b=`<button class="btn g s" data-a="paymark" data-k="${pk(k,x.id)}">تسجيل دفع</button>`}
     else if(mine&&ed&&(st==="none"||st==="rejected"))b=`<button class="btn p s" data-a="paysend" data-k="${pk(k,x.id)}">دفعت، أبلغ المشرف</button>`;
-    return`<div class="row">${av(x,34)}<div class="g"><b>${esc(x.name)}</b>${st==="rejected"?'<div class="no sm">مرفوض، تواصل مع المشرف</div>':""}</div>${pillOf(st,isLate(k))}${b}</div>`}).join("");
+    return`<div class="row">${av(x,34)}<div class="g"><b>${esc(x.name)}</b>${x.isSub?' <span class="pill ok">مشرف</span>':""}${st==="rejected"?'<div class="no sm">مرفوض، تواصل مع المشرف</div>':""}</div>${pillOf(st,isLate(k))}${b}</div>`}).join("");
   const coll=collected(k);
   return`<div class="grid"><div class="card c12"><div class="fr"><select id="pm">${am.map(m=>`<option value="${m}" ${m===k?"selected":""}>${mname(m)}${m===S.monthKey?" (الحالي)":""}</option>`).join("")}</select><div class="sm mu" style="flex:2">${ed?"":"شهر سابق مقفل للتعديل. "}المحصّل ${nf(coll)} من ${nf(target())} ر.س</div></div>
   <div class="bar" style="margin-top:10px"><i style="width:${target()?Math.min(100,coll/target()*100):0}%"></i></div>${k===S.monthKey?`<div class="sm" style="margin-top:8px;color:var(--gold)">موعد الدفعة: يوم ${S.dueDay} · ${dueText()}</div>`:""}</div>
@@ -450,8 +450,8 @@ function adminView(){
    ${pp.map(([key,p])=>`<div class="row"><span class="g"><b>${esc((members[p.mid]||{}).name||"-")}</b> <span class="sm mu">دفعة ${mname(p.month)}</span></span><button class="btn g s" data-a="payok" data-k="${key}">اعتماد</button><button class="btn d s" data-a="payno" data-k="${key}">رفض</button></div>`).join("")}
    ${pb.map(b=>`<div class="row"><span class="g"><b>${esc(b.title)}</b> ${nf(b.amount)} ر.س <span class="sm mu">${esc(b.who)}</span></span>${b.hasReceipt?`<button class="btn s" data-a="rcpt" data-id="${b.id}">فاتورة</button>`:""}<button class="btn g s" data-a="buyok" data-id="${b.id}">اعتماد</button><button class="btn d s" data-a="buyno" data-id="${b.id}">رفض</button></div>`).join("")}
    ${pm.length+pp.length+pb.length?"":'<div class="mu sm">لا شيء معلّق.</div>'}</div>
-  <div class="card c12"><h2>الأعضاء (${ms.length})</h2>${ms.map(m=>`<div class="row" style="flex-wrap:wrap">${av(m,38)}<div class="g"><b>${esc(m.name)}</b> ${m.status==="suspended"?'<span class="pill wait">موقوف</span>':""}</div>
-   <span style="display:flex;gap:4px;flex-wrap:wrap"><button class="btn s" data-a="suspend" data-id="${m.id}">${m.status==="suspended"?"تفعيل":"إيقاف مؤقت"}</button>${own?`<label class="btn s" for="ph_${m.id}">صورة</label><input id="ph_${m.id}" data-ph="${m.id}" type="file" accept="image/*" hidden><button class="btn s" data-a="resetpin" data-id="${m.id}">إعادة الرمز</button><button class="btn d s" data-a="delmem" data-id="${m.id}">حذف</button>`:""}</span></div>`).join("")||'<div class="mu sm">لا أعضاء بعد.</div>'}</div>
+  <div class="card c12"><h2>الأعضاء (${ms.length})</h2>${ms.map(m=>`<div class="row" style="flex-wrap:wrap">${av(m,38)}<div class="g"><b>${esc(m.name)}</b> ${m.isSub?'<span class="pill ok">مشرف</span>':""} ${m.status==="suspended"?'<span class="pill wait">موقوف</span>':""}</div>
+   <span style="display:flex;gap:4px;flex-wrap:wrap"><button class="btn s" data-a="suspend" data-id="${m.id}">${m.status==="suspended"?"تفعيل":"إيقاف مؤقت"}</button>${own?`<button class="btn s" data-a="togsub" data-id="${m.id}">${m.isSub?"إلغاء الإشراف":"تعيين مشرف"}</button><label class="btn s" for="ph_${m.id}">صورة</label><input id="ph_${m.id}" data-ph="${m.id}" type="file" accept="image/*" hidden><button class="btn s" data-a="resetpin" data-id="${m.id}">إعادة الرمز</button><button class="btn d s" data-a="delmem" data-id="${m.id}">حذف</button>`:""}</span></div>`).join("")||'<div class="mu sm">لا أعضاء بعد.</div>'}</div>
   <div class="card c6"><h2>ملخص الواتساب والتقارير</h2><div class="fr"><button class="btn g" data-a="wa">ملخص واتساب</button><button class="btn" data-a="report">تقرير PDF</button><button class="btn" data-a="excel">Excel</button></div></div>
   ${own?`<div class="card c6"><h2>ترتيب الالتزام بالدفع (للمالك فقط)</h2>${cm.map((x,i)=>`<div class="row"><b>${i+1}</b><span class="g">${esc(x.m.name)}</span><span class="sm mu">${x.paid} من ${x.of}</span><b>${Math.round(x.pc*100)}%</b></div>`).join("")||'<div class="mu sm">لا بيانات</div>'}</div>
   <div class="card c12"><h2>الإعدادات</h2><div class="fr">${inp("s_title","اسم الموقع",S.title)}${inp("s_share","الدفعة الشهرية للعضو",S.share,"number")}${inp("s_open","الرصيد الافتتاحي",S.opening,"number")}${inp("s_due","يوم استحقاق الدفعة الشهرية",S.dueDay,"number")}</div>
@@ -463,9 +463,8 @@ function adminView(){
    ${nm1?`<div class="banner gd" style="margin-top:8px">ملخص الإغلاق: المحصّل ${nf(collected(k))} · المصروفات ${nf(spent(k))} · الرصيد المرحّل للشهر القادم ${nf(cash())} ر.س · لم يدفع ${actives().filter(x=>pst(k,x.id)!=="paid").length}</div><div class="fr" style="margin-top:8px"><button class="btn" data-a="backup">نسخة احتياطية أولاً</button><button class="btn p" data-a="newmonth2">تأكيد بدء ${mname(addM(k,1))}</button><button class="btn" data-a="nmcancel">إلغاء</button></div>`:`<p><button class="btn p" data-a="newmonth1">بدء شهر جديد</button></p>`}
    <h3>فتح شهر سابق للتعديل</h3><div class="fr"><select id="un_m">${prevMs.map(m=>`<option value="${m}">${mname(m)}</option>`).join("")||"<option value=''>لا أشهر سابقة</option>"}</select><button class="btn" data-a="unlock">فتح</button></div>
    <div class="chips" style="margin-top:6px">${(S.unlocked||[]).map(m=>`<span class="chip on" data-a="relock" data-v="${m}">${mname(m)} ✕</span>`).join("")}</div></div>
-  <div class="card c6"><h2>المشرفون</h2><div class="sm mu">المشرف المساعد يعتمد الدفعات والمشتريات ويرسل الملخصات والتقارير فقط.</div>
-   <div class="fr">${inp("sa_name","اسم المشرف المساعد",subDoc?subDoc.name||"":"")}<div><label class="f">رمزه السري</label><input id="sa_pin" type="password" inputmode="numeric" placeholder="${subDoc?"اتركه فارغاً للإبقاء":""}"></div></div>
-   <p><button class="btn p" data-a="savesub">حفظ</button> ${subDoc?'<button class="btn d" data-a="delsub">حذف المشرف المساعد</button>':""}</p>
+  <div class="card c6"><h2>المشرفون</h2><div class="sm mu">لتعيين مشرف: اضغط «تعيين مشرف» بجانب اسمه في قائمة الأعضاء. يدخل بحسابه ورمزه كعضو عادي وتظهر له لوحة المشرف، ويعتمد الدفعات والمشتريات ويرسل الملخصات والتقارير فقط. لا يغيّر الإعدادات ولا الصور ولا يحذف أحداً.</div>
+   ${subDoc?`<p class="sm">يوجد مشرف مساعد قديم برمز منفصل: <b>${esc(subDoc.name||"")}</b> <button class="btn d s" data-a="delsub">حذفه</button></p>`:""}
    <h3>تغيير رمز المالك</h3><div class="fr"><input id="op_old" type="password" inputmode="numeric" placeholder="الحالي"><input id="op_new" type="password" inputmode="numeric" placeholder="الجديد"></div><p><button class="btn" data-a="chpin">تغيير</button></p>
    <p class="sm mu">نسيت الرمز؟ احذف المستند admin/pin من Firebase ثم سجّل رمزاً جديداً.</p></div>
   <div class="card c6"><h2>النسخ الاحتياطي</h2><div class="fr"><button class="btn" data-a="backup">تنزيل نسخة احتياطية</button><label class="btn" for="restf">استعادة من ملف</label><input id="restf" data-rest="1" type="file" accept="application/json" hidden></div></div>`:""}
@@ -492,7 +491,7 @@ function render(){
     const pc=isAdm()?pendingCount():0;
     if(!TABS().some(t=>t[0]===tab))tab="home";
     const body={home:homeView,pay:payView,buy:buyView,vote:voteView,youth:youthView,reports:reportsView,admin:adminView}[tab]();
-    html=`<div class="app"><nav class="side"><div class="brand">${esc(S.title)}<small>دفعة الاستراحة الشهرية</small></div>${TABS().map(([k,l])=>`<button class="nb ${tab===k?"on":""}" data-a="tab" data-v="${k}">${l}${k==="admin"&&pc?`<span class="cnt">${pc}</span>`:""}</button>`).join("")}${isAdm()?`<button class="nb" data-a="logout" style="margin-top:auto">خروج المشرف</button>`:""}</nav>
+    html=`<div class="app"><nav class="side"><div class="brand">${esc(S.title)}<small>دفعة الاستراحة الشهرية</small></div>${TABS().map(([k,l])=>`<button class="nb ${tab===k?"on":""}" data-a="tab" data-v="${k}">${l}${k==="admin"&&pc?`<span class="cnt">${pc}</span>`:""}</button>`).join("")}${admH&&isAdm()?`<button class="nb" data-a="logout" style="margin-top:auto">خروج المشرف</button>`:""}</nav>
     <main><div class="top"><h1>${TABS().find(t=>t[0]===tab)[1]}</h1>${isAdm()?`<button class="bell" data-a="tab" data-v="admin" aria-label="طلبات معلقة">🔔${pc?`<span class="cnt">${pc}</span>`:""}</button>`:""}</div>
     ${m&&m.status==="suspended"?'<div class="banner gd" style="margin-bottom:12px">حسابك موقوف مؤقتاً، تواصل مع المشرف.</div>':""}${body}</main></div>`;
   }
@@ -572,6 +571,7 @@ const A={
   newmonth2(){const k=addM(S.monthKey,1);put("settings/main",{monthKey:k});alog("بدأ شهراً جديداً: "+mname(k));nm1=false;selMonth=null;toast("بدأ "+mname(k))},
   unlock(){const m=val("un_m");if(!m)return;put("settings/main",{unlocked:[...new Set([...(S.unlocked||[]),m])]});alog("فتح "+mname(m)+" للتعديل")},
   relock(e){put("settings/main",{unlocked:(S.unlocked||[]).filter(x=>x!==e.dataset.v)});alog("أقفل "+mname(e.dataset.v))},
+  togsub(e){const m=members[e.dataset.id],v=!m.isSub;put("members/"+m.id,{isSub:v});alog((v?"عيّن مشرفاً: ":"ألغى إشراف: ")+m.name)},
   async savesub(){const n=val("sa_name"),p=val("sa_pin");if(!n)return toast("اكتب اسم المشرف");if(!subDoc&&!okPin(p))return toast("الرمز ٤ أرقام على الأقل");if(p&&!okPin(p))return toast("الرمز ٤ أرقام على الأقل");const d={name:n};if(p)d.h=await sha(p);await put("admin/sub",d,true);alog("حدّث المشرف المساعد: "+n);toast("تم الحفظ")},
   delsub(){if(!confirm("حذف المشرف المساعد؟"))return;del("admin/sub");alog("حذف المشرف المساعد")},
   async chpin(){const o=val("op_old"),n=val("op_new");if(await sha(o)!==ownerH)return toast("الرمز الحالي غير صحيح");if(!okPin(n))return toast("الرمز الجديد ٤ أرقام على الأقل");const h=await sha(n);await put("admin/pin",{h},false);admH=h;LS.set("ist_adm",h);alog("غيّر رمز المالك");toast("تم تغيير الرمز")},
