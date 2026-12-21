@@ -72,7 +72,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:7px 6px
 .k1{background:linear-gradient(145deg,#1b1f4d,#0a1226 70%);border-color:#7378ff55}.k1 .v{color:#9ea2ff}
 .k2{background:linear-gradient(145deg,#3a2f08,#0a1226 70%);border-color:#eab30855}.k2 .v{color:var(--gold)}
 .k3{background:linear-gradient(145deg,#0a3a36,#0a1226 70%);border-color:#2dd4bf55}.k3 .v{color:var(--teal)}
-.k4{background:linear-gradient(145deg,#3d1530,#0a1226 70%);border-color:#fb718555}.k4 .v{color:var(--rose)}
+.k4{background:linear-gradient(145deg,#3d1530,#0a1226 70%);border-color:#fb718555}.k4 .v{color:var(--rose)}.kpi .v.neg{color:var(--rose)}
 .me{background:linear-gradient(120deg,#1a1f55,#0a2a3a);border-color:#7378ff44}
 .av.big{background:linear-gradient(135deg,var(--ind),var(--teal))}
 .hero{background:linear-gradient(135deg,#2a2d8f,#0e6e73);border:0;color:#fff}.hero .mu{color:#ffffffcc}
@@ -127,7 +127,7 @@ textarea.wa{min-height:300px;line-height:1.8}
 const FB={apiKey:"AIzaSyCROhBqmdebI01UdEuCdNeBhhgRZrnZArs",authDomain:"istiraha-dbe8a.firebaseapp.com",projectId:"istiraha-dbe8a",appId:"1:130115031297:web:f6d7a66c1488a728c40b00"};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const nf=n=>Math.round(+n||0).toLocaleString("en-US");
+const nf=n=>{n=Math.round(+n||0);return(n<0?"\u200E-":"")+Math.abs(n).toLocaleString("en-US")};
 const MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const pad=n=>String(n).padStart(2,"0");
 const mkey=(d=new Date())=>d.getFullYear()+"-"+pad(d.getMonth()+1);
@@ -263,7 +263,7 @@ function homeView(){
   <div class="c12">${status}</div>
   <div class="card kpi k1 c3 k"><div class="l">المحصّل هذا الشهر</div><div class="v">${nf(coll)}</div><div class="s">من ${nf(tg)} ر.س</div></div>
   <div class="card kpi k2 c3 k"><div class="l">المصروفات</div><div class="v gd">${nf(sp)}</div><div class="s">${apBuys(k).length} عملية</div></div>
-  <div class="card kpi k3 c3 k"><div class="l">رصيد الصندوق</div><div class="v">${nf(cs)}</div><div class="s">يشمل المرحّل ${nf(carry(k))}</div></div>
+  <div class="card kpi k3 c3 k"><div class="l">رصيد الصندوق</div><div class="v ${cs<0?"neg":""}">${nf(cs)}</div><div class="s">يشمل المرحّل <span class="${carry(k)<0?"no":""}">${nf(carry(k))}</span></div></div>
   <div class="card kpi k4 c3 k"><div class="l">المتاح بعد حجز الإيجار</div><div class="v ${sr<0?"no":"ok"}">${nf(Math.max(0,sr))}</div><div class="s">محجوز ${nf(reserved())} ر.س</div></div>
   <div class="card due c12">${dueRing()}<div><div class="mu sm">موعد دفعة الاستراحة الشهرية</div><div style="font-size:20px;font-weight:700">يوم ${S.dueDay} من كل شهر</div><div class="sm mu">${dueText()} · ${nf(S.share)} ر.س</div></div></div>
   <div class="hero c8"><div class="mu sm">الدفعة القادمة للإيجار</div><div class="big">${days>=0?days:0} <span style="font-size:18px">يوم</span></div>
