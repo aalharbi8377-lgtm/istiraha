@@ -144,7 +144,7 @@ const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 
 /* ============ الحالة ============ */
-let db=null,uid=null,S={...DEF},ownerH=null,subDoc=null,loaded={m:false,a:false,s:false},offline=false;
+let db=null,uid=null,S={...DEF},ownerH=null,subDoc=null,loaded={m:false,a:false,s:false,r:false},sExists=false,tickBusy=false,offline=false;
 let members={},pays={},buys=[],polls=[],votes={},events=[],spins=[],motm={},rents=[],logs=[],alogs=[];
 let meId=LS.get("ist_me"),meH=LS.get("ist_mh"),admH=LS.get("ist_adm");
 let tab="home",gateTab="in",selMonth=null,spinning=false,wheelRot=0,toastT=null,nm1=false,rcptData=null,rcptName="";
@@ -455,10 +455,11 @@ function adminView(){
   <div class="card c6"><h2>ملخص الواتساب والتقارير</h2><div class="fr"><button class="btn g" data-a="wa">ملخص واتساب</button><button class="btn" data-a="report">تقرير PDF</button><button class="btn" data-a="excel">Excel</button></div></div>
   ${own?`<div class="card c6"><h2>ترتيب الالتزام بالدفع (للمالك فقط)</h2>${cm.map((x,i)=>`<div class="row"><b>${i+1}</b><span class="g">${esc(x.m.name)}</span><span class="sm mu">${x.paid} من ${x.of}</span><b>${Math.round(x.pc*100)}%</b></div>`).join("")||'<div class="mu sm">لا بيانات</div>'}</div>
   <div class="card c12"><h2>الإعدادات</h2><div class="fr">${inp("s_title","اسم الموقع",S.title)}${inp("s_share","الدفعة الشهرية للعضو",S.share,"number")}${inp("s_open","الرصيد الافتتاحي",S.opening,"number")}${inp("s_due","يوم استحقاق الدفعة الشهرية",S.dueDay,"number")}</div>
-   <label class="f">رقم الآيبان</label><input id="s_iban" dir="ltr" value="${esc(S.iban)}"><div class="fr">${inp("s_oname","اسم المالك (للترحيب)",S.ownerName)}${inp("s_ry","الإيجار السنوي",S.rentYear,"number")}${inp("s_rp","مبلغ الدفعة",S.rentPayment,"number")}${inp("s_re","كل كم شهر",S.rentEvery,"number")}${inp("s_rn","موعد الدفعة القادمة",S.rentNext,"date")}</div>
+   <label class="f">رقم الآيبان</label><input id="s_iban" dir="ltr" value="${esc(S.iban)}"><div class="fr">${inp("s_oname","اسم المالك (للترحيب)",S.ownerName)}${inp("s_ry","الإيجار السنوي",S.rentYear,"number")}${inp("s_rp","مبلغ الدفعة",S.rentPayment,"number")}${inp("s_re","كل كم شهر",S.rentEvery,"number")}${inp("s_rn","موعد الدفعة القادمة",S.rentNext,"date")}${inp("s_rpa","تاريخ آخر دفعة إيجار",S.rentPaidAt,"date")}</div>
+   <label class="sm" style="display:block;margin-top:8px"><input type="checkbox" id="s_am" ${S.autoMonth!==false?"checked":""} style="width:auto"> بدء الشهر الجديد تلقائياً أول كل شهر</label><label class="sm" style="display:block;margin-top:4px"><input type="checkbox" id="s_ar" ${S.autoRent!==false?"checked":""} style="width:auto"> تسجيل دفعة الإيجار تلقائياً عند حلول موعدها</label>
    <p><button class="btn p" data-a="savesettings">حفظ الإعدادات</button></p></div>
   <div class="card c6"><h2>تسجيل دفعة إيجار</h2><div class="fr">${inp("rn_date","تاريخ الدفع",S.rentNext,"date")}${inp("rn_amt","المبلغ",S.rentPayment,"number")}</div><p class="sm mu">يُخصم المبلغ من الصندوق ويتحرك موعد الدفعة القادمة تلقائياً.</p><button class="btn p" data-a="payrent">تسجيل الدفعة</button>
-   ${rents.length?`<h3>الدفعات المسجلة</h3>${rents.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(x=>`<div class="row sm"><span class="g">${fmtD(x.date)}</span><b>${nf(x.amount)}</b></div>`).join("")}`:""}</div>
+   ${rents.length?`<h3>الدفعات المسجلة</h3>${rents.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(x=>`<div class="row sm"><span class="g">${fmtD(x.date)}${x.auto?" (تلقائي)":""}</span><b>${nf(x.amount)}</b><button class="btn d s" data-a="delrent" data-id="${x.id}">حذف</button></div>`).join("")}`:""}</div>
   <div class="card c6"><h2>الشهور</h2><div class="sm mu">الشهر الحالي: <b>${mname(k)}</b>. بيانات الأشهر السابقة لا تُحذف أبداً.</div>
    ${nm1?`<div class="banner gd" style="margin-top:8px">ملخص الإغلاق: المحصّل ${nf(collected(k))} · المصروفات ${nf(spent(k))} · الرصيد المرحّل للشهر القادم ${nf(cash())} ر.س · لم يدفع ${actives().filter(x=>pst(k,x.id)!=="paid").length}</div><div class="fr" style="margin-top:8px"><button class="btn" data-a="backup">نسخة احتياطية أولاً</button><button class="btn p" data-a="newmonth2">تأكيد بدء ${mname(addM(k,1))}</button><button class="btn" data-a="nmcancel">إلغاء</button></div>`:`<p><button class="btn p" data-a="newmonth1">بدء شهر جديد</button></p>`}
    <h3>فتح شهر سابق للتعديل</h3><div class="fr"><select id="un_m">${prevMs.map(m=>`<option value="${m}">${mname(m)}</option>`).join("")||"<option value=''>لا أشهر سابقة</option>"}</select><button class="btn" data-a="unlock">فتح</button></div>
@@ -475,6 +476,16 @@ function adminView(){
 /* ============ الرسم الرئيسي ============ */
 const TABS=()=>[["home","الرئيسية"],["pay","الدفعات"],["buy","المشتريات"],["vote","التصويت"],["youth","الشباب"],...(isAdm()?[["reports","التقارير"],["admin","المشرف"]]:[])];
 function pendingCount(){return Object.values(members).filter(m=>m.status==="pending").length+Object.values(pays).filter(p=>p.status==="pending").length+buys.filter(b=>b.status==="pending").length}
+function autoTick(){
+  if(tickBusy||!db||!sExists||!loaded.r||!loaded.m)return;
+  const cur=mkey();
+  if(S.autoMonth!==false&&cur>S.monthKey){tickBusy=true;put("settings/main",{monthKey:cur});alog("بدأ شهر جديد تلقائياً: "+mname(cur));setTimeout(()=>{tickBusy=false;sched()},1200);return}
+  if(S.autoRent!==false&&isAdm()&&S.rentNext&&daysTo(S.rentNext)<=0){
+    const id="auto_"+S.rentNext;if(rents.some(r=>r.id===id))return;
+    tickBusy=true;const d=S.rentNext;put("rents/"+id,{date:d,amount:S.rentPayment,month:d.slice(0,7),auto:true},false);
+    let c=(S.rentPaidCount||0)+1;if(c*S.rentPayment>=S.rentYear)c=0;const [y,mm,dd]=d.split("-").map(Number),nx=addM(y+"-"+pad(mm),S.rentEvery);
+    put("settings/main",{rentPaidAt:d,rentPaidCount:c,rentNext:nx+"-"+pad(dd)});alog("سُجّلت دفعة الإيجار تلقائياً "+nf(S.rentPayment)+" بتاريخ "+fmtD(d));setTimeout(()=>{tickBusy=false;sched()},1200)}
+}
 function render(){
   const root=$("#root");if(!root)return;
   const saved={},ae=document.activeElement;let fid=ae&&ae.id,ss=null,se=null;
@@ -484,6 +495,7 @@ function render(){
   if(!loaded.m||!loaded.a||!loaded.s){root.innerHTML='<div class="gate"><div class="card mu">جارٍ التحميل...</div></div>';return}
   if(meId&&!me()){const m=members[meId];if(!m||m.pinHash!==meH){/* رُفض أو حُذف */if(loaded.m&&!m){LS.del("ist_me");LS.del("ist_mh");meId=meH=null}}}
   if(admH&&!role()){LS.del("ist_adm");admH=null}
+  autoTick();
   const m=me();let html;
   if(!m&&!isAdm())html=gateView();
   else if(m&&m.status==="pending"&&!isAdm())html=pendingView();
@@ -565,8 +577,9 @@ const A={
     X.utils.book_append_sheet(wb,X.utils.json_to_sheet(buys.filter(b=>b.status!=="pending").map(b=>({الشهر:b.month,البند:b.title,المبلغ:b.amount,العضو:b.who,الفئة:b.cat,النوع:b.kind==="optional"?"اختياري":"ضروري"}))),"المشتريات");
     X.writeFile(wb,"istiraha-"+k+".xlsx");alog("صدّر Excel")}catch(e){console.error(e);toast("تعذر تحميل مكتبة Excel")}},
   /* الإعدادات */
-  savesettings(){const g=id=>val(id);const d={title:g("s_title")||S.title,share:+g("s_share")||S.share,opening:+g("s_open")||0,dueDay:Math.min(31,Math.max(1,+g("s_due")||27)),iban:g("s_iban"),ownerName:g("s_oname")||S.ownerName,rentYear:+g("s_ry")||S.rentYear,rentPayment:+g("s_rp")||S.rentPayment,rentEvery:+g("s_re")||S.rentEvery,rentNext:g("s_rn")||S.rentNext};put("settings/main",d);alog("عدّل الإعدادات");toast("تم الحفظ")},
+  savesettings(){const g=id=>val(id);const d={title:g("s_title")||S.title,share:+g("s_share")||S.share,opening:+g("s_open")||0,dueDay:Math.min(31,Math.max(1,+g("s_due")||27)),iban:g("s_iban"),ownerName:g("s_oname")||S.ownerName,rentYear:+g("s_ry")||S.rentYear,rentPayment:+g("s_rp")||S.rentPayment,rentEvery:+g("s_re")||S.rentEvery,rentNext:g("s_rn")||S.rentNext,rentPaidAt:g("s_rpa")||S.rentPaidAt,autoMonth:document.getElementById("s_am").checked,autoRent:document.getElementById("s_ar").checked};put("settings/main",d);alog("عدّل الإعدادات");toast("تم الحفظ")},
   payrent(){const d=val("rn_date"),a=+val("rn_amt");if(!d||!(a>0))return toast("أدخل التاريخ والمبلغ");if(!confirm("تسجيل دفعة إيجار "+nf(a)+" ر.س؟"))return;const m=d.slice(0,7);put("rents/r"+rid(),{date:d,amount:a,month:m},false);let c=(S.rentPaidCount||0)+1;if(c*S.rentPayment>=S.rentYear)c=0;const [y,mm,dd]=d.split("-").map(Number),nx=addM(y+"-"+pad(mm),S.rentEvery);put("settings/main",{rentPaidAt:d,rentPaidCount:c,rentNext:nx+"-"+pad(dd)});alog("سجّل دفعة إيجار "+nf(a));toast("تم التسجيل")},
+  delrent(e){if(!confirm("حذف سجل الإيجار؟ يرجع المبلغ للصندوق، وعدّل مواعيد الإيجار من الإعدادات."))return;del("rents/"+e.dataset.id);alog("حذف سجل إيجار")},
   newmonth1(){nm1=true;render()},nmcancel(){nm1=false;render()},
   newmonth2(){const k=addM(S.monthKey,1);put("settings/main",{monthKey:k});alog("بدأ شهراً جديداً: "+mname(k));nm1=false;selMonth=null;toast("بدأ "+mname(k))},
   unlock(){const m=val("un_m");if(!m)return;put("settings/main",{unlocked:[...new Set([...(S.unlocked||[]),m])]});alog("فتح "+mname(m)+" للتعديل")},
@@ -601,7 +614,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="
   try{db=await Promise.race([initDb(),new Promise(r=>setTimeout(()=>r(null),15000))])}catch(e){console.error(e);db=null}
   if(!db){offline=true;render();return}
   const er=n=>x=>console.warn(n,x);
-  db.doc("settings/main").onSnapshot(s=>{S={...DEF,...(s.exists?s.data():{})};delete S.names;delete S.rent;loaded.s=true;sched()},er("settings"));
+  db.doc("settings/main").onSnapshot(s=>{sExists=s.exists;S={...DEF,...(s.exists?s.data():{})};delete S.names;delete S.rent;loaded.s=true;sched()},er("settings"));
   db.doc("admin/pin").onSnapshot(s=>{ownerH=s.exists?s.data().h:null;loaded.a=true;sched()},er("admin"));
   db.doc("admin/sub").onSnapshot(s=>{subDoc=s.exists?s.data():null;sched()},er("sub"));
   const L=(n,f)=>db.collection(n).onSnapshot(s=>{f(s.docs);sched()},er(n));
@@ -613,7 +626,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="
   L("events",d=>{events=d.map(x=>({id:x.id,...x.data()}))});
   L("spins",d=>{spins=d.map(x=>x.data())});
   L("motm",d=>{motm={};d.forEach(x=>motm[x.id]=x.data())});
-  L("rents",d=>{rents=d.map(x=>({id:x.id,...x.data()}))});
+  L("rents",d=>{rents=d.map(x=>({id:x.id,...x.data()}));loaded.r=true});
   L("adminlog",d=>{alogs=d.map(x=>x.data())});
   setInterval(()=>{if(tab==="vote")sched()},60000);
 })();
