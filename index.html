@@ -144,7 +144,7 @@ const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 
 /* ============ الحالة ============ */
-let db=null,uid=null,S={...DEF},ownerH=null,subDoc=null,loaded={m:false,a:false,s:false,r:false},sExists=false,tickBusy=false,pres={},presSub=false,offline=false;
+let db=null,uid=null,S={...DEF},ownerH=null,subDoc=null,loaded={m:false,a:false,s:false,r:false},sExists=false,tickBusy=false,pres={},presSub=false,bks=[],bkSub=false,bkLoaded=false,bkBusy=false,offline=false;
 let members={},pays={},buys=[],polls=[],votes={},events=[],spins=[],motm={},rents=[],logs=[],alogs=[];
 let meId=LS.get("ist_me"),meH=LS.get("ist_mh"),admH=LS.get("ist_adm");
 let tab="home",gateTab="in",selMonth=null,spinning=false,wheelRot=0,toastT=null,nm1=false,rcptData=null,rcptName="";
@@ -468,6 +468,9 @@ function adminView(){
    ${subDoc?`<p class="sm">يوجد مشرف مساعد قديم برمز منفصل: <b>${esc(subDoc.name||"")}</b> <button class="btn d s" data-a="delsub">حذفه</button></p>`:""}
    <h3>تغيير رمز المالك</h3><div class="fr"><input id="op_old" type="password" inputmode="numeric" placeholder="الحالي"><input id="op_new" type="password" inputmode="numeric" placeholder="الجديد"></div><p><button class="btn" data-a="chpin">تغيير</button></p>
    <p class="sm mu">نسيت الرمز؟ احذف المستند admin/pin من Firebase ثم سجّل رمزاً جديداً.</p></div>
+  <div class="card c12"><h2>النسخ الاحتياطي التلقائي</h2><div class="sm mu">ينشئ الموقع نسخة كل ٣ أيام تلقائياً حين تدخل أنت، ويحتفظ بآخر ٢٠ نسخة. الاستعادة تعيد الأعضاء والدفعات والمشتريات والتصويت والإعدادات لحالتها وقت النسخة (صور الأعضاء والفواتير لا تتأثر).</div>
+   <p><button class="btn p" data-a="makebk">إنشاء نسخة الآن</button></p>
+   ${bks.slice().sort((a,b)=>b.ts-a.ts).map(b=>`<div class="row sm"><span class="g">${tsD(b.ts)} · ${b.label==="auto"?"تلقائية":b.label==="before-restore"?"قبل استعادة":"يدوية"}<div class="mu">${(b.n||{}).m||0} أعضاء · ${(b.n||{}).p||0} دفعة · ${(b.n||{}).b||0} مشترى</div></span><button class="btn s" data-a="restorebk" data-id="${b.id}">استعادة</button><button class="btn d s" data-a="delbk" data-id="${b.id}">حذف</button></div>`).join("")||'<div class="mu sm">لا نسخ بعد، تُنشأ أول نسخة تلقائياً خلال لحظات.</div>'}</div>
   <div class="card c6"><h2>النسخ الاحتياطي</h2><div class="fr"><button class="btn" data-a="backup">تنزيل نسخة احتياطية</button><label class="btn" for="restf">استعادة من ملف</label><input id="restf" data-rest="1" type="file" accept="application/json" hidden></div></div>`:""}
   <div class="card c12"><h2>سجل عمليات المشرفين</h2><div class="scroll" style="max-height:300px;overflow:auto">${alogs.slice().sort((a,b)=>b.ts-a.ts).slice(0,60).map(l=>`<div class="row sm"><span class="mu" style="min-width:110px">${tsD(l.ts)}</span><b>${esc(l.by)}</b><span class="g">${esc(l.text)}</span></div>`).join("")||'<div class="mu sm">لا عمليات بعد.</div>'}</div></div>
   </div>${foot()}`;
@@ -479,6 +482,21 @@ function pendingCount(){return Object.values(members).filter(m=>m.status==="pend
 function beat(){const m=me();if(!db||!m||document.visibilityState!=="visible")return;put("presence/"+m.id,{t:Date.now()},false)}
 function ensurePresence(){if(presSub||!db||!(role()==="owner"&&admH))return;presSub=true;db.collection("presence").onSnapshot(sn=>{pres={};sn.docs.forEach(d=>pres[d.id]=d.data().t||0);sched()},e=>console.warn("presence",e))}
 function seenText(id){const t=pres[id];if(!t)return'<span class="sm mu">لم يدخل بعد</span>';const d=Date.now()-t;if(d<18e4)return'<span class="pill ok">● متصل الآن</span>';const mn=Math.floor(d/6e4),h=Math.floor(mn/60),dd=Math.floor(h/24);return'<span class="sm mu">آخر ظهور: قبل '+(dd?dd+" يوم":h?h+" ساعة":mn+" دقيقة")+"</span>"}
+const BK=["settings","members","payments","purchases","polls","votes","events","spins","motm","rents"];
+async function makeBackup(label){
+  const data={};for(const c of BK){const sn=await db.collection(c).get();data[c]={};sn.docs.forEach(d=>{const v=d.data();if(c==="members")delete v.photo;data[c][d.id]=v})}
+  const str=JSON.stringify(data);if(str.length>900000){toast("حجم البيانات كبير على النسخ التلقائي، نزّل نسخة يدوية");return false}
+  const n=new Date(),id="b"+n.getFullYear()+pad(n.getMonth()+1)+pad(n.getDate())+"_"+pad(n.getHours())+pad(n.getMinutes())+pad(n.getSeconds());
+  await db.doc("backupdata/"+id).set({d:str},false);
+  await db.doc("backups/"+id).set({ts:Date.now(),label,n:{m:Object.keys(data.members).length,p:Object.keys(data.payments).length,b:Object.keys(data.purchases).length}},false);
+  const old=bks.slice().sort((a,b)=>b.ts-a.ts).slice(19);for(const o of old){await db.doc("backups/"+o.id).delete();await db.doc("backupdata/"+o.id).delete()}
+  return true;
+}
+function ensureBackups(){
+  if(!db||!(role()==="owner"&&admH))return;
+  if(!bkSub){bkSub=true;db.collection("backups").onSnapshot(sn=>{bks=sn.docs.map(d=>({id:d.id,...d.data()}));bkLoaded=true;sched()},e=>console.warn("backups",e))}
+  if(bkLoaded&&!bkBusy&&sExists&&loaded.m){const last=bks.reduce((a,b)=>Math.max(a,b.ts||0),0);if(Date.now()-last>3*864e5){bkBusy=true;makeBackup("auto").catch(e=>console.error(e)).finally(()=>setTimeout(()=>{bkBusy=false},60000))}}
+}
 function autoTick(){
   if(tickBusy||!db||!sExists||!loaded.r||!loaded.m)return;
   const cur=mkey();
@@ -498,7 +516,7 @@ function render(){
   if(!loaded.m||!loaded.a||!loaded.s){root.innerHTML='<div class="gate"><div class="card mu">جارٍ التحميل...</div></div>';return}
   if(meId&&!me()){const m=members[meId];if(!m||m.pinHash!==meH){/* رُفض أو حُذف */if(loaded.m&&!m){LS.del("ist_me");LS.del("ist_mh");meId=meH=null}}}
   if(admH&&!role()){LS.del("ist_adm");admH=null}
-  autoTick();ensurePresence();
+  autoTick();ensurePresence();ensureBackups();
   const m=me();let html;
   if(!m&&!isAdm())html=gateView();
   else if(m&&m.status==="pending"&&!isAdm())html=pendingView();
@@ -582,6 +600,14 @@ const A={
   /* الإعدادات */
   savesettings(){const g=id=>val(id);const d={title:g("s_title")||S.title,share:+g("s_share")||S.share,opening:+g("s_open")||0,dueDay:Math.min(31,Math.max(1,+g("s_due")||27)),iban:g("s_iban"),ownerName:g("s_oname")||S.ownerName,rentYear:+g("s_ry")||S.rentYear,rentPayment:+g("s_rp")||S.rentPayment,rentEvery:+g("s_re")||S.rentEvery,rentNext:g("s_rn")||S.rentNext,rentPaidAt:g("s_rpa")||S.rentPaidAt,autoMonth:document.getElementById("s_am").checked,autoRent:document.getElementById("s_ar").checked};put("settings/main",d);alog("عدّل الإعدادات");toast("تم الحفظ")},
   payrent(){const d=val("rn_date"),a=+val("rn_amt");if(!d||!(a>0))return toast("أدخل التاريخ والمبلغ");if(!confirm("تسجيل دفعة إيجار "+nf(a)+" ر.س؟"))return;const m=d.slice(0,7);put("rents/r"+rid(),{date:d,amount:a,month:m},false);let c=(S.rentPaidCount||0)+1;if(c*S.rentPayment>=S.rentYear)c=0;const [y,mm,dd]=d.split("-").map(Number),nx=addM(y+"-"+pad(mm),S.rentEvery);put("settings/main",{rentPaidAt:d,rentPaidCount:c,rentNext:nx+"-"+pad(dd)});alog("سجّل دفعة إيجار "+nf(a));toast("تم التسجيل")},
+  async makebk(){toast("جارٍ إنشاء النسخة...");try{if(await makeBackup("manual"))toast("تم إنشاء النسخة")}catch(x){console.error(x);toast("تعذر إنشاء النسخة")}},
+  delbk(e){if(!confirm("حذف هذه النسخة؟"))return;del("backups/"+e.dataset.id);del("backupdata/"+e.dataset.id)},
+  async restorebk(e){const id=e.dataset.id,b=bks.find(x=>x.id===id);if(!b)return;
+    if(!confirm("استعادة نسخة "+tsD(b.ts)+"؟ ستُستبدل البيانات الحالية بحالتها وقت النسخة."))return;if(!confirm("تأكيد أخير: كل ما أُضيف بعد هذه النسخة سيختفي. سننشئ نسخة أمان قبل الاستعادة. متابعة؟"))return;
+    toast("جارٍ الاستعادة...");await makeBackup("before-restore");const sn=await db.doc("backupdata/"+id).get();if(!sn.exists)return toast("بيانات النسخة غير موجودة");
+    const data=JSON.parse(sn.data().d);
+    for(const c of BK){const cur=await db.collection(c).get(),bk=data[c]||{};for(const d of cur.docs){if(!(d.id in bk))await db.doc(c+"/"+d.id).delete()}for(const k of Object.keys(bk))await db.doc(c+"/"+k).set(bk[k],c==="members")}
+    alog("استعاد نسخة احتياطية بتاريخ "+tsD(b.ts));toast("تمت الاستعادة")},
   delrent(e){if(!confirm("حذف سجل الإيجار؟ يرجع المبلغ للصندوق، وعدّل مواعيد الإيجار من الإعدادات."))return;del("rents/"+e.dataset.id);alog("حذف سجل إيجار")},
   newmonth1(){nm1=true;render()},nmcancel(){nm1=false;render()},
   newmonth2(){const k=addM(S.monthKey,1);put("settings/main",{monthKey:k});alog("بدأ شهراً جديداً: "+mname(k));nm1=false;selMonth=null;toast("بدأ "+mname(k))},
