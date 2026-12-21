@@ -144,7 +144,7 @@ const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 
 /* ============ الحالة ============ */
-let db=null,uid=null,S={...DEF},ownerH=null,subDoc=null,loaded={m:false,a:false,s:false,r:false},sExists=false,tickBusy=false,pres={},presSub=false,bks=[],bkSub=false,bkLoaded=false,bkBusy=false,offline=false;
+let bootErr="",db=null,uid=null,S={...DEF},ownerH=null,subDoc=null,loaded={m:false,a:false,s:false,r:false},sExists=false,tickBusy=false,pres={},presSub=false,bks=[],bkSub=false,bkLoaded=false,bkBusy=false,offline=false;
 let members={},pays={},buys=[],polls=[],votes={},events=[],spins=[],motm={},rents=[],logs=[],alogs=[];
 let meId=LS.get("ist_me"),meH=LS.get("ist_mh"),admH=LS.get("ist_adm");
 let tab="home",gateTab="in",selMonth=null,spinning=false,wheelRot=0,toastT=null,nm1=false,rcptData=null,rcptName="";
@@ -155,9 +155,10 @@ let BF={q:"",who:"",kind:"",m:""};
 async function initDb(){
   if(window.__FAKEDB){uid=window.__UID||"u1";return window.__FAKEDB}
   const V="https://www.gstatic.com/firebasejs/10.12.2/";
-  const [A,F,U]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-firestore.js"),import(V+"firebase-auth.js")]);
+  let A,F,U;try{[A,F,U]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-firestore.js"),import(V+"firebase-auth.js")])}catch(e){throw new Error("تحميل مكتبة Firebase فشل: "+(e&&e.message||e))}
   const app=A.initializeApp(FB),fs=F.getFirestore(app),au=U.getAuth(app);
-  const cred=await U.signInAnonymously(au);uid=cred.user.uid;
+  let cred;try{cred=await U.signInAnonymously(au)}catch(e){throw new Error("تسجيل الدخول المجهول فشل: "+(e&&(e.code||e.message)||e))}
+  uid=cred.user.uid;
   const snap=s=>({exists:s.exists(),data:()=>s.data(),id:s.id});
   const qs=s=>({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))});
   return{
@@ -512,7 +513,7 @@ function render(){
   const saved={},ae=document.activeElement;let fid=ae&&ae.id,ss=null,se=null;
   if(ae&&ae.selectionStart!=null)try{ss=ae.selectionStart;se=ae.selectionEnd}catch(e){}
   root.querySelectorAll("input[id],textarea[id],select[id]").forEach(e=>{if(e.type==="file"||e.id==="wa_txt")return;saved[e.id]=(e.type==="checkbox"||e.type==="radio")?e.checked:e.value});
-  if(offline&&!loaded.m){root.innerHTML=`<div class="gate"><div class="card"><h2>تعذر الاتصال</h2><p>تحقق من الإنترنت وأعد تحميل الصفحة.</p></div></div>`;return}
+  if(offline&&!loaded.m){root.innerHTML=`<div class="gate"><div class="card"><h2>تعذر الاتصال</h2><p>تحقق من الإنترنت ثم أعد المحاولة. بياناتك محفوظة ولم تتأثر.</p>${bootErr?`<p class="sm mu" dir="auto" style="word-break:break-word">السبب: ${esc(bootErr)}</p>`:""}<button class="btn p" onclick="location.reload()">إعادة المحاولة</button></div></div>`;return}
   if(!loaded.m||!loaded.a||!loaded.s){root.innerHTML='<div class="gate"><div class="card mu">جارٍ التحميل...</div></div>';return}
   if(meId&&!me()){const m=members[meId];if(!m||m.pinHash!==meH){/* رُفض أو حُذف */if(loaded.m&&!m){LS.del("ist_me");LS.del("ist_mh");meId=meH=null}}}
   if(admH&&!role()){LS.del("ist_adm");admH=null}
@@ -640,7 +641,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="
 /* ============ التشغيل ============ */
 (async()=>{
   render();
-  try{db=await Promise.race([initDb(),new Promise(r=>setTimeout(()=>r(null),15000))])}catch(e){console.error(e);db=null}
+  try{db=await Promise.race([initDb(),new Promise(r=>setTimeout(()=>{bootErr="انتهت المهلة (٢٥ ثانية): الشبكة بطيئة أو Firebase غير متاح";r(null)},25000))])}catch(e){console.error(e);bootErr=String(e&&e.message||e);db=null}
   if(!db){offline=true;render();return}
   const er=n=>x=>console.warn(n,x);
   db.doc("settings/main").onSnapshot(s=>{sExists=s.exists;S={...DEF,...(s.exists?s.data():{})};delete S.names;delete S.rent;loaded.s=true;sched()},er("settings"));
