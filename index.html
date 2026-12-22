@@ -256,7 +256,8 @@ function homeView(){
   const m=me(),d=new Date(),k=S.monthKey,pk1=addM(k,-1),coll=collected(k),tg=target(),sp=spent(k),cs=cash(),sr=surplus();
   const name=m?m.name:(role()==="sub"?((subDoc&&subDoc.name)||"المشرف"):(S.ownerName||"المشرف")),days=daysTo(S.rentNext),cover=Math.max(0,Math.min(1,cs/S.rentPayment));
   const bd=birthdays(d);
-  const status=sr>0?`<div class="banner ok">فائض في الصندوق: ${nf(sr)} ر.س بعد حجز الإيجار</div>`:sr<0?`<div class="banner no">عجز عن حجز الإيجار: ${nf(-sr)} ر.س</div>`:`<div class="banner gd">الصندوق متوازن، لا فائض ولا عجز</div>`;
+  const rm=reservedMonths(),calc=`<div class="sm" style="margin-top:4px;font-weight:400;opacity:.9">المطلوب حجزه حتى اليوم ${nf(reserved())} ر.س (${rm} ${rm===1?"شهر":"أشهر"} × ${nf(rentMonthly())} ر.س) − الرصيد المتاح <span dir="ltr">${nf(cs)}</span> ر.س</div>`;
+  const status=sr>0?`<div class="banner ok">فائض في الصندوق: ${nf(sr)} ر.س بعد حجز الإيجار${calc}</div>`:sr<0?`<div class="banner no" title="العجز = المطلوب حجزه − الرصيد المتاح">عجز عن حجز الإيجار: ${nf(-sr)} ر.س${calc}<div class="sm" style="font-weight:400;opacity:.9">الصندوق يغطي ${Math.round(cover*100)}% من الإيجار القادم (${nf(S.rentPayment)} ر.س)</div></div>`:`<div class="banner gd">الصندوق متوازن، لا فائض ولا عجز${calc}</div>`;
   const prevHas=allMonths().includes(pk1);
   const paid=actives().filter(x=>pst(k,x.id)==="paid"),unp=actives().filter(x=>pst(k,x.id)!=="paid");
   return`<div class="grid">
@@ -267,7 +268,7 @@ function homeView(){
   <div class="card kpi k2 c3 k"><div class="l">المصروفات</div><div class="v gd">${nf(sp)}</div><div class="s">${apBuys(k).length} عملية</div></div>
   <div class="card kpi k3 c3 k"><div class="l">رصيد الصندوق</div><div class="v ${cs<0?"neg":""}">${nf(cs)}</div><div class="s">يشمل المرحّل <span class="${carry(k)<0?"no":""}">${nf(carry(k))}</span></div></div>
   <div class="card kpi k4 c3 k"><div class="l">المتاح بعد حجز الإيجار</div><div class="v ${sr<0?"no":"ok"}">${nf(Math.max(0,sr))}</div><div class="s">محجوز ${nf(reserved())} ر.س</div></div>
-  <div class="card due c12">${dueRing()}<div><div class="mu sm">موعد دفعة الاستراحة الشهرية</div><div style="font-size:20px;font-weight:700">يوم ${S.dueDay} من كل شهر</div><div class="sm mu">${dueText()} · ${nf(S.share)} ر.س</div></div></div>
+  <div class="card due c12">${dueRing()}<div><div class="mu sm">موعد دفعة الاستراحة الشهرية</div><div style="font-size:20px;font-weight:700">يوم ${S.dueDay} من كل شهر</div><div class="sm mu">${dueText()}</div><div class="sm" style="margin-top:2px"><b>${nf(S.share)} ر.س</b> للعضو</div><div class="sm mu">الإجمالي <b>${nf(tg)} ر.س</b> (${actives().length} ${actives().length>10?"عضواً":"أعضاء"})</div></div></div>
   <div class="hero c8"><div class="mu sm">الدفعة القادمة للإيجار</div><div class="big">${days>=0?days:0} <span style="font-size:18px">يوم</span></div>
    <div class="sm mu" style="margin:4px 0 12px">${nf(S.rentPayment)} ر.س بتاريخ ${fmtD(S.rentNext)} · الإيجار السنوي ${nf(S.rentYear)} على ${nf(S.rentYear/S.rentPayment)} دفعات${days<0?' · <span class="no">تجاوز الموعد</span>':""}</div>
    <div class="bar"><i style="width:${cover*100}%"></i></div><div class="sm" style="margin-top:6px">الصندوق يغطي ${Math.round(cover*100)}% من الدفعة · يُحجز ${nf(rentMonthly())} ر.س شهرياً</div></div>
@@ -319,7 +320,7 @@ function payView(){
   const coll=collected(k);
   return`<div class="grid"><div class="card c12"><div class="fr"><select id="pm">${am.map(m=>`<option value="${m}" ${m===k?"selected":""}>${mname(m)}${m===S.monthKey?" (الحالي)":""}</option>`).join("")}</select><div class="sm mu" style="flex:2">${ed?"":"شهر سابق مقفل للتعديل. "}المحصّل ${nf(coll)} من ${nf(target())} ر.س</div></div>
   <div class="bar" style="margin-top:10px"><i style="width:${target()?Math.min(100,coll/target()*100):0}%"></i></div>${k===S.monthKey?`<div class="sm" style="margin-top:8px;color:var(--gold)">موعد الدفعة: يوم ${S.dueDay} · ${dueText()}</div>`:""}</div>
-  <div class="card c12"><h2>دفعة الاستراحة الشهرية — ${nf(S.share)} ر.س</h2>${S.iban?`<div class="sm" style="margin-bottom:8px">رقم الآيبان: <b dir="ltr" id="ibn">${esc(S.iban)}</b> <button class="btn s" data-a="copyiban">نسخ</button></div>`:""}${rows||'<div class="mu">لا يوجد أعضاء معتمدون بعد.</div>'}</div></div>${foot()}`;
+  <div class="card c12"><h2>دفعة الاستراحة الشهرية — ${nf(S.share)} ر.س للعضو</h2>${S.iban?`<div class="sm" style="margin-bottom:8px">رقم الآيبان: <b dir="ltr" id="ibn">${esc(S.iban)}</b> <button class="btn s" data-a="copyiban">نسخ</button></div>`:""}${rows||'<div class="mu">لا يوجد أعضاء معتمدون بعد.</div>'}</div></div>${foot()}`;
 }
 
 /* --- المشتريات --- */
