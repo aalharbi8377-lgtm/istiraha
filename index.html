@@ -139,7 +139,7 @@ const fmtD=iso=>{if(!iso)return"-";const [y,m,d]=iso.slice(0,10).split("-");retu
 const tsD=t=>{const d=new Date(t);return fmtD(d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()))+" "+pad(d.getHours())+":"+pad(d.getMinutes())};
 const CATS=["طعام ومشروبات","نظافة","صيانة وإصلاح","ترفيه","أخرى"];
 const COL=["#7378ff","#2dd4bf","#eab308","#fb7185","#34d399"];
-const DEF={title:"استراحة الشباب",iban:"",share:260,monthKey:mkey(),rentYear:18000,rentPayment:9000,rentEvery:6,rentNext:"2027-06-27",dueDay:27,rentPaidAt:"2026-12-27",rentPaidCount:1,opening:0,unlocked:[],ownerName:"أبو سلطان",duties:[{id:"d0",name:"شراء الأغراض",o:0},{id:"d1",name:"القهوة والشاهي",o:1},{id:"d2",name:"التنظيف",o:2},{id:"d3",name:"متابعة العمال",o:3}],dutyOv:{}};
+const DEF={title:"استراحة الشباب",iban:"",share:260,monthKey:mkey(),rentYear:18000,rentPayment:9000,rentEvery:6,rentNext:"2027-06-27",dueDay:27,rentPaidAt:"2026-12-27",rentPaidCount:1,opening:0,unlocked:[],ownerName:"أبو سلطان",duties:[{id:"d0",name:"شراء الأغراض",o:0},{id:"d1",name:"القهوة والشاهي",o:1},{id:"d2",name:"التنظيف",o:2},{id:"d3",name:"متابعة العمال",o:3}],dutyMonth:{}};
 async function sha(p){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("istiraha:"+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
@@ -441,26 +441,28 @@ function reportHtml(k){
   <div class="rsig"><div style="color:#e2b93b;letter-spacing:.6em;font-size:12px">◆ ◆ ◆</div><div class="s">إعداد</div><div class="n">أبو سلطان الزغيبي</div><div class="s">جميع الحقوق محفوظة</div><div class="d">ارقدوا وآمنوا</div></div></div></div></div></div>`;
 }
 
-/* --- المناوبات --- */
+/* --- المناوبات: شخص واحد يتكفل بالشهر كامل، والمشرف يعيّنه يدوياً --- */
 const dutyList=()=>(Array.isArray(S.duties)?S.duties:[]).slice().sort((a,b)=>(a.o||0)-(b.o||0));
-function dutyWho(d,k){const ov=(S.dutyOv||{})[k+"_"+d.id];if(ov&&members[ov]&&members[ov].status==="active")return members[ov];const a=actives();if(!a.length)return null;const n=a.length;return a[(((midx(k)+(d.o||0))%n)+n)%n]}
-const myDuties=k=>{const m=me();return m?dutyList().filter(d=>{const w=dutyWho(d,k);return w&&w.id===m.id}):[]};
-function dutyBanner(){const m=me();if(!m)return"";const k=S.monthKey,now=myDuties(k),nx=myDuties(addM(k,1));
-  return(now.length?`<div class="banner gd c12">🔔 عليك الدور هذا الشهر: <b>${now.map(d=>esc(d.name)).join("، ")}</b></div>`:"")+(nx.length?`<div class="banner c12" style="border:1px solid var(--bd)">الشهر القادم دورك في: <b>${nx.map(d=>esc(d.name)).join("، ")}</b></div>`:"")}
+const dutyWho=k=>{const id=(S.dutyMonth||{})[k];const m=id&&members[id];return m&&m.status==="active"?m:null};
+const myDuty=k=>{const m=me(),w=dutyWho(k);return !!(m&&w&&w.id===m.id)};
+const dutyTasks=()=>dutyList().map(d=>esc(d.name)).join("، ");
+function dutyBanner(){if(!me())return"";const k=S.monthKey,t=dutyTasks();
+  return(myDuty(k)?`<div class="banner gd c12">🔔 أنت المتكفل بالشهر كامل (${mname(k)})${t?": <b>"+t+"</b>":""}</div>`:"")+(myDuty(addM(k,1))?`<div class="banner c12" style="border:1px solid var(--bd)">الشهر القادم (${mname(addM(k,1))}) أنت المتكفل به</div>`:"")}
 function dutyView(){
-  const k=S.monthKey,ds=dutyList(),a=actives(),ks=[k,addM(k,1),addM(k,2)],can=isAdm(),mm=me();
-  const cell=(d,kk)=>{const w=dutyWho(d,kk);return w?`<span style="display:inline-flex;align-items:center;gap:6px">${av(w,26)}<span>${esc(w.name)}</span></span>`:'<span class="mu">—</span>'};
+  const k=S.monthKey,ds=dutyList(),a=actives(),ks=[k,addM(k,1),addM(k,2)],can=isAdm(),w=dutyWho(k),mine=myDuty(k);
   return`<div class="grid">
   ${dutyBanner()}
-  <div class="card c12"><h2>مناوبات ${mname(k)}</h2>
-   ${ds.length?ds.map(d=>{const w=dutyWho(d,k),mine=mm&&w&&w.id===mm.id;return`<div class="row" style="flex-wrap:wrap"><b class="g">${esc(d.name)}</b><span style="display:inline-flex;align-items:center;gap:8px">${w?av(w,36):""}<b class="${mine?"gd":""}">${w?esc(w.name):"—"}</b>${mine?'<span class="pill ok">دورك</span>':""}${(S.dutyOv||{})[k+"_"+d.id]?'<span class="pill">معدّل</span>':""}</span></div>`}).join(""):'<div class="mu">ما فيه مناوبات محددة</div>'}
-   <div class="sm mu" style="margin-top:10px">يتغير الدور تلقائياً كل شهر ويدور على الأعضاء بالترتيب.</div></div>
-  ${ds.length&&a.length?`<div class="card c12"><h2>الأدوار القادمة</h2><div class="scroll"><table><tr><th>المناوبة</th>${ks.map(x=>`<th>${mname(x)}</th>`).join("")}</tr>${ds.map(d=>`<tr><td><b>${esc(d.name)}</b></td>${ks.map(x=>`<td>${cell(d,x)}</td>`).join("")}</tr>`).join("")}</table></div></div>`:""}
+  <div class="card c12"><h2>المتكفل بشهر ${mname(k)}</h2>
+   ${w?`<div style="display:flex;align-items:center;gap:12px;margin:8px 0">${av(w,56)}<div><div style="font-size:20px;font-weight:700">${esc(w.name)}</div>${mine?'<span class="pill ok">دورك</span>':""}</div></div>`:'<div class="mu" style="margin:8px 0">ما تم تحديد أحد لهذا الشهر بعد</div>'}
+   ${ds.length?`<h3>مهامه خلال الشهر</h3><div class="chips">${ds.map(d=>`<span class="chip on" style="cursor:default">${esc(d.name)}</span>`).join("")}</div>`:""}</div>
+  <div class="card c12"><h2>الأشهر القادمة</h2>${ks.map(x=>{const p=dutyWho(x);return`<div class="row"><b class="g">${mname(x)}</b>${p?`<span style="display:inline-flex;align-items:center;gap:8px">${av(p,30)}<b>${esc(p.name)}</b></span>`:'<span class="mu">غير محدد</span>'}</div>`}).join("")}</div>
   ${can?`<div class="card c12"><h2>إدارة المناوبات</h2>
-   <div class="sm mu" style="margin-bottom:6px">اكتب كل مناوبة في سطر. الحذف أو الإضافة يغيّر توزيع الأدوار من الشهر الحالي.</div>
+   <h3>من يتكفل بالشهر</h3>
+   ${ks.map(x=>`<div class="fr" style="margin-top:6px"><span style="min-width:110px">${mname(x)}</span><select id="dm_${x}"><option value="">غير محدد</option>${a.map(m=>`<option value="${m.id}" ${(S.dutyMonth||{})[x]===m.id?"selected":""}>${esc(m.name)}</option>`).join("")}</select><button class="btn s" data-a="dutyset" data-id="${x}">تعيين</button></div>`).join("")}
+   <h3 style="margin-top:14px">المهام (يتولاها المتكفل كلها)</h3>
+   <div class="sm mu" style="margin-bottom:6px">اكتب كل مهمة في سطر.</div>
    <textarea id="d_list" rows="${Math.max(4,ds.length+1)}" maxlength="400">${esc(ds.map(d=>d.name).join("\n"))}</textarea>
-   <p><button class="btn p" data-a="savedutes">حفظ المناوبات</button></p>
-   ${ds.length&&a.length?`<h3>تغيير شخص هذا الشهر (${mname(k)})</h3>${ds.map(d=>`<div class="fr" style="margin-top:6px"><span style="min-width:110px">${esc(d.name)}</span><select id="ov_${d.id}"><option value="">تلقائي</option>${a.map(x=>`<option value="${x.id}" ${(S.dutyOv||{})[k+"_"+d.id]===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select><button class="btn s" data-a="dutyov" data-id="${d.id}">تعيين</button></div>`).join("")}`:""}</div>`:""}
+   <p><button class="btn p" data-a="savedutes">حفظ المهام</button></p></div>`:""}
   </div>`}
 
 /* --- لوحة المشرف --- */
@@ -614,7 +616,7 @@ const A={
   /* التقارير */
   report(){const k=selMonth||S.monthKey,o=$("#printArea");o.innerHTML=reportHtml(k);o.style.display="block"},
   savedutes(){const lines=val("d_list").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,12),old=dutyList();let mx=old.reduce((m,d)=>Math.max(m,d.o||0),-1);const used={},ds=lines.map((n,i)=>{const e=old.find(d=>d.name===n&&!used[d.id]);if(e){used[e.id]=1;return e}return{id:"d"+Date.now().toString(36)+i,name:n,o:++mx}});put("settings/main",{duties:ds},true);alog("عدّل المناوبات");toast("تم الحفظ")},
-  dutyov(e){const id=e.dataset.id,v=val("ov_"+id);put("settings/main",{dutyOv:{[S.monthKey+"_"+id]:v}},true);alog("غيّر مناوبة");toast("تم")},
+  dutyset(e){const x=e.dataset.id,v=val("dm_"+x);put("settings/main",{dutyMonth:{[x]:v}},true);alog("عيّن متكفل شهر "+x);toast("تم التعيين")},
   closerep(){$("#printArea").style.display="none"},
   doprint(){window.print()},
   async dopdf(){const b=$("#pdfbtn"),sh=$("#printArea .sheet");if(!sh||pdfBusy)return;pdfBusy=true;const t0=b?b.textContent:"";if(b)b.textContent="جاري التجهيز…";
