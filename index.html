@@ -419,57 +419,38 @@ function achievements(){
 let WA={k:"",text:"",edited:false};
 function waCur(k){if(WA.k!==k){WA={k,text:"",edited:false}}return WA.edited?WA.text:waText(k)}
 
-/* --- تقرير مساهمات الأعضاء --- */
+/* --- تقرير مدفوعات الأعضاء (للمالك): كم دفع كل عضو، بدون متبقي --- */
 let MR={p:"m",off:0};
-const MRP={m:["شهري",1],q:["ربع سنوي",3],h:["نصف سنوي",6],y:["سنوي",12]};
+const MRP={m:["شهري",1],q:["ربع سنوي",3],h:["نصف سنوي",6],y:["سنوي",12],y2:["سنتين",24],y3:["٣ سنوات",36]};
+const mrRoll=p=>p==="y2"||p==="y3";
 const mkOf=i=>Math.floor(i/12)+"-"+pad(i%12+1);
-function mrData(){const sp=MRP[MR.p][1],i0=midx(S.monthKey),mo=i0%12,st=i0-(mo%sp)+MR.off*sp,all=[];for(let i=st;i<st+sp;i++)all.push(mkOf(i));
-  const am=allMonths(),due=all.filter(m=>m<=S.monthKey&&(am.includes(m)||m===S.monthKey)),label=sp===1?mname(all[0]):mname(all[0])+" – "+mname(all[sp-1]);
-  const rows=actives().map(x=>{const ps=due.filter(m=>pst(m,x.id)==="paid"),tot=ps.reduce((a,m)=>a+(+(pays[pk(m,x.id)]||{}).amt||0),0);return{m:x,tot,n:ps.length,rem:(due.length-ps.length)*S.share}});
-  return{all,due,label,rows,sum:rows.reduce((a,r)=>a+r.tot,0),remTot:rows.reduce((a,r)=>a+r.rem,0)}}
-function mrTable(d){return`<table class="mtab"><tr><th>العضو</th><th class="num">دفع</th><th class="num">الأشهر</th><th class="num">المتبقي</th></tr>${d.rows.map(r=>`<tr><td>${esc(r.m.name)}</td><td class="num"><b>${nf(r.tot)}</b></td><td class="num">${r.n} من ${d.due.length}</td><td class="num ${r.rem>0?"no":""}">${r.rem>0?nf(r.rem):"—"}</td></tr>`).join("")}<tr><th>الإجمالي</th><th class="num">${nf(d.sum)}</th><th></th><th class="num">${nf(d.remTot)}</th></tr></table>`}
+function mrData(){const sp=MRP[MR.p][1],i0=midx(S.monthKey);let st;
+  if(mrRoll(MR.p))st=i0-sp+1;else{st=i0-((i0%12)%sp)+MR.off*sp}
+  const all=[];for(let i=st;i<st+sp;i++)all.push(mkOf(i));
+  const ms=all.filter(m=>m<=S.monthKey),label=sp===1?mname(all[0]):mname(all[0])+" – "+mname(all[sp-1]);
+  const rows=actives().map(x=>({m:x,tot:ms.reduce((a,m)=>{const p=pays[pk(m,x.id)];return a+(p&&p.status==="paid"?(+p.amt||0):0)},0)}));
+  return{ms,label,rows,sum:rows.reduce((a,r)=>a+r.tot,0)}}
+function mrTable(d){return`<table class="mtab"><tr><th>العضو</th><th class="num">إجمالي ما دفعه</th></tr>${d.rows.map(r=>`<tr><td>${esc(r.m.name)}</td><td class="num"><b>${nf(r.tot)}</b> ر.س</td></tr>`).join("")}<tr><th>الإجمالي</th><th class="num">${nf(d.sum)} ر.س</th></tr></table>`}
 function mrHtml(){const d=mrData(),ac=actives();
   return`<div class="tools"><button class="btn p" data-a="dopdf" id="pdfbtn">تحميل PDF / مشاركة</button><button class="btn" data-a="doprint">طباعة</button><button class="btn" data-a="closerep">إغلاق</button></div>
-  <div class="sheet" data-fn="istiraha-members-${MR.p}.pdf"><div class="f1"><div class="f2"><i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i>
-  <div class="rh"><small>تقرير مساهمات الأعضاء · ${MRP[MR.p][0]}</small><h1>${esc(S.title)}</h1><div style="opacity:.8;font-size:12.5px">كم دفع كل عضو</div><span class="m">${d.label}</span></div><div class="rrow">${ac.map(m=>av(m,44)).join("")}</div><div class="gl"></div>
-  <div class="rb"><div class="kp"><div><b>${nf(d.sum)}</b><span>إجمالي المدفوع</span></div><div><b>${ac.length}</b><span>عدد الأعضاء</span></div><div><b>${d.due.length}</b><span>الأشهر المحتسبة</span></div><div><b class="${d.remTot>0?"rneg":""}">${nf(d.remTot)}</b><span>متبقي على الأعضاء</span></div></div>
-  <div class="rst">مساهمات الأعضاء</div>${mrTable(d)}
-  <div class="rn" style="margin-top:8px">المحتسب: الأشهر المسجّلة حتى الشهر الحالي، والمدفوع يعني الدفعات المعتمدة فقط. الدفعة الشهرية ${nf(S.share)} ر.س للعضو.</div>
-  <div class="rsig"><div style="color:#e2b93b;letter-spacing:.6em;font-size:12px">◆ ◆ ◆</div><div class="s">إعداد</div><div class="n">أبو سلطان الزغيبي</div><div class="s">جميع الحقوق محفوظة</div><div class="d">ارقدوا وآمنوا</div></div></div></div></div></div>`}
-function mrCard(){if(role()!=="owner")return"";const d=mrData();
-  return`<div class="card c12"><h2>تقرير مساهمات الأعضاء</h2><div class="chips">${Object.entries(MRP).map(([k,v])=>`<span class="chip ${MR.p===k?"on":""}" data-a="mrp" data-v="${k}">${v[0]}</span>`).join("")}</div>
-  <div class="fr" style="margin-top:10px;justify-content:space-between"><button class="btn s" data-a="mrnav" data-v="-1">‹ السابق</button><b>${d.label}</b><button class="btn s" data-a="mrnav" data-v="1" ${MR.off>=0?"disabled":""}>التالي ›</button></div>
-  <div class="scroll" style="margin-top:8px">${mrTable(d)}</div>
-  <div class="fr" style="margin-top:10px"><button class="btn p" data-a="mrreport">تقرير PDF</button></div></div>`}
-
-/* --- تقرير المدفوعات السنوي (للمالك فقط): كم دفع كل عضو، بدون متبقي --- */
-let YR={n:1};
-const YRL={1:"سنة",2:"سنتين",3:"٣ سنوات"};
-function yrData(){const i0=midx(S.monthKey),ms=[];for(let i=0;i<YR.n*12;i++)ms.push(mkOf(i0-i));
-  const rows=actives().map(x=>({m:x,tot:ms.reduce((a,m)=>{const p=pays[pk(m,x.id)];return a+(p&&p.status==="paid"?(+p.amt||0):0)},0)}));
-  const sum=rows.reduce((a,r)=>a+r.tot,0);return{ms,rows,sum,label:mname(ms[ms.length-1])+" – "+mname(ms[0])}}
-function yrTable(d){return`<table class="mtab"><tr><th>العضو</th><th class="num">إجمالي ما دفعه</th></tr>${d.rows.map(r=>`<tr><td>${esc(r.m.name)}</td><td class="num"><b>${nf(r.tot)}</b> ر.س</td></tr>`).join("")}<tr><th>الإجمالي</th><th class="num">${nf(d.sum)} ر.س</th></tr></table>`}
-function yrHtml(){const d=yrData(),ac=actives();
-  return`<div class="tools"><button class="btn p" data-a="dopdf" id="pdfbtn">تحميل PDF / مشاركة</button><button class="btn" data-a="doprint">طباعة</button><button class="btn" data-a="closerep">إغلاق</button></div>
-  <div class="sheet" data-fn="istiraha-paid-${YR.n}y.pdf"><div class="f1"><div class="f2"><i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i>
-  <div class="rh"><small>تقرير المدفوعات · ${YRL[YR.n]}</small><h1>${esc(S.title)}</h1><div style="opacity:.8;font-size:12.5px">كم دفع كل عضو للاستراحة</div><span class="m">${d.label}</span></div><div class="rrow">${ac.map(m=>av(m,44)).join("")}</div><div class="gl"></div>
+  <div class="sheet" data-fn="istiraha-paid-${MR.p}.pdf"><div class="f1"><div class="f2"><i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i>
+  <div class="rh"><small>تقرير المدفوعات · ${MRP[MR.p][0]}</small><h1>${esc(S.title)}</h1><div style="opacity:.8;font-size:12.5px">كم دفع كل عضو للاستراحة</div><span class="m">${d.label}</span></div><div class="rrow">${ac.map(m=>av(m,44)).join("")}</div><div class="gl"></div>
   <div class="rb"><div class="kp"><div><b>${nf(d.sum)}</b><span>إجمالي المدفوع</span></div><div><b>${ac.length}</b><span>عدد الأعضاء</span></div><div><b>${d.ms.length}</b><span>عدد الأشهر</span></div><div><b>${nf(ac.length?d.sum/ac.length:0)}</b><span>متوسط العضو</span></div></div>
-  <div class="rst">ما دفعه كل عضو</div>${yrTable(d)}
+  <div class="rst">ما دفعه كل عضو</div>${mrTable(d)}
   <div class="rn" style="margin-top:8px">المحتسب: الدفعات الشهرية المعتمدة فقط خلال الفترة.</div>
   <div class="rsig"><div style="color:#e2b93b;letter-spacing:.6em;font-size:12px">◆ ◆ ◆</div><div class="s">إعداد</div><div class="n">أبو سلطان الزغيبي</div><div class="s">جميع الحقوق محفوظة</div><div class="d">ارقدوا وآمنوا</div></div></div></div></div></div>`}
-function yrCard(){if(role()!=="owner")return"";const d=yrData();
-  return`<div class="card c12"><h2>تقرير المدفوعات السنوي</h2><div class="sm mu" style="margin-bottom:8px">كم دفع كل عضو للاستراحة خلال آخر مدة تختارها، بدون حساب المتبقي. للمالك فقط.</div>
-  <div class="chips">${Object.entries(YRL).map(([k,v])=>`<span class="chip ${YR.n==k?"on":""}" data-a="yrn" data-v="${k}">${v}</span>`).join("")}</div>
-  <div class="sm mu" style="margin-top:8px">${d.label}</div>
-  <div class="scroll" style="margin-top:6px">${yrTable(d)}</div>
-  <div class="fr" style="margin-top:10px"><button class="btn p" data-a="yrreport">تقرير PDF</button></div></div>`}
+function mrCard(){if(role()!=="owner")return"";const d=mrData(),roll=mrRoll(MR.p);
+  return`<div class="card c12"><h2>تقرير مدفوعات الأعضاء</h2><div class="sm mu" style="margin-bottom:8px">كم دفع كل عضو للاستراحة خلال المدة اللي تختارها. للمالك فقط.</div>
+  <div class="chips">${Object.entries(MRP).map(([k,v])=>`<span class="chip ${MR.p===k?"on":""}" data-a="mrp" data-v="${k}">${v[0]}</span>`).join("")}</div>
+  ${roll?`<div class="sm mu" style="margin-top:10px">آخر ${MRP[MR.p][1]} شهراً · <b>${d.label}</b></div>`:`<div class="fr" style="margin-top:10px;justify-content:space-between"><button class="btn s" data-a="mrnav" data-v="-1">‹ السابق</button><b>${d.label}</b><button class="btn s" data-a="mrnav" data-v="1" ${MR.off>=0?"disabled":""}>التالي ›</button></div>`}
+  <div class="scroll" style="margin-top:8px">${mrTable(d)}</div>
+  <div class="fr" style="margin-top:10px"><button class="btn p" data-a="mrreport">تقرير PDF</button></div></div>`}
 function reportsView(){
   const k=selMonth||S.monthKey;const am=allMonths();
   return`<div class="grid"><div class="card c12"><h2>التقارير</h2><div class="fr"><select id="pm">${am.map(m=>`<option value="${m}" ${m===k?"selected":""}>${mname(m)}</option>`).join("")}</select></div>
   <div class="fr" style="margin-top:10px"><button class="btn p" data-a="report">تقرير الشهر PDF</button><button class="btn" data-a="excel">تصدير Excel</button></div>
   <p class="sm mu">التقرير يُفتح للمعاينة، اضغط «حفظ / طباعة» ثم اختر «حفظ كـ PDF» وأرسله للمجموعة.</p></div>
   ${mrCard()}
-  ${yrCard()}
   <div class="card c12"><h2>ملخص الواتساب (تقدر تعدّله قبل الإرسال)</h2><textarea id="wa_txt" class="wa" data-wa="1">${esc(waCur(k))}</textarea>
   <div class="fr" style="margin-top:8px"><button class="btn g" data-a="wa">إرسال في واتساب</button><button class="btn" data-a="wacopy">نسخ</button><button class="btn" data-a="wareset">إرجاع النص الأصلي</button></div></div></div>${foot()}`;
 }
@@ -670,10 +651,8 @@ const A={
   report(){const k=selMonth||S.monthKey,o=$("#printArea");o.innerHTML=reportHtml(k);o.style.display="block"},
   savedutes(){const lines=val("d_list").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,12),old=dutyList();let mx=old.reduce((m,d)=>Math.max(m,d.o||0),-1);const used={},ds=lines.map((n,i)=>{const e=old.find(d=>d.name===n&&!used[d.id]);if(e){used[e.id]=1;return e}return{id:"d"+Date.now().toString(36)+i,name:n,o:++mx}});put("settings/main",{duties:ds},true);alog("عدّل المناوبات");toast("تم الحفظ")},
   dutyset(e){const x=e.dataset.id,v=val("dm_"+x);put("settings/main",{dutyMonth:{[x]:v}},true);alog("عيّن متكفل شهر "+x);toast("تم التعيين")},
-  yrn(e){if(role()!=="owner")return;YR.n=+e.dataset.v;render()},
-  yrreport(){if(role()!=="owner")return;const o=$("#printArea");o.innerHTML=yrHtml();o.style.display="block"},
   mrp(e){if(role()!=="owner")return;MR.p=e.dataset.v;MR.off=0;render()},
-  mrnav(e){if(role()!=="owner")return;const n=MR.off+(+e.dataset.v);if(n>0)return;MR.off=n;render()},
+  mrnav(e){if(role()!=="owner"||mrRoll(MR.p))return;const n=MR.off+(+e.dataset.v);if(n>0)return;MR.off=n;render()},
   mrreport(){if(role()!=="owner")return;const o=$("#printArea");o.innerHTML=mrHtml();o.style.display="block"},
   closerep(){$("#printArea").style.display="none"},
   doprint(){window.print()},
