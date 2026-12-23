@@ -436,7 +436,7 @@ function mrHtml(){const d=mrData(),ac=actives();
   <div class="rst">مساهمات الأعضاء</div>${mrTable(d)}
   <div class="rn" style="margin-top:8px">المحتسب: الأشهر المسجّلة حتى الشهر الحالي، والمدفوع يعني الدفعات المعتمدة فقط. الدفعة الشهرية ${nf(S.share)} ر.س للعضو.</div>
   <div class="rsig"><div style="color:#e2b93b;letter-spacing:.6em;font-size:12px">◆ ◆ ◆</div><div class="s">إعداد</div><div class="n">أبو سلطان الزغيبي</div><div class="s">جميع الحقوق محفوظة</div><div class="d">ارقدوا وآمنوا</div></div></div></div></div></div>`}
-function mrCard(){const d=mrData();
+function mrCard(){if(role()!=="owner")return"";const d=mrData();
   return`<div class="card c12"><h2>تقرير مساهمات الأعضاء</h2><div class="chips">${Object.entries(MRP).map(([k,v])=>`<span class="chip ${MR.p===k?"on":""}" data-a="mrp" data-v="${k}">${v[0]}</span>`).join("")}</div>
   <div class="fr" style="margin-top:10px;justify-content:space-between"><button class="btn s" data-a="mrnav" data-v="-1">‹ السابق</button><b>${d.label}</b><button class="btn s" data-a="mrnav" data-v="1" ${MR.off>=0?"disabled":""}>التالي ›</button></div>
   <div class="scroll" style="margin-top:8px">${mrTable(d)}</div>
@@ -647,9 +647,9 @@ const A={
   report(){const k=selMonth||S.monthKey,o=$("#printArea");o.innerHTML=reportHtml(k);o.style.display="block"},
   savedutes(){const lines=val("d_list").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,12),old=dutyList();let mx=old.reduce((m,d)=>Math.max(m,d.o||0),-1);const used={},ds=lines.map((n,i)=>{const e=old.find(d=>d.name===n&&!used[d.id]);if(e){used[e.id]=1;return e}return{id:"d"+Date.now().toString(36)+i,name:n,o:++mx}});put("settings/main",{duties:ds},true);alog("عدّل المناوبات");toast("تم الحفظ")},
   dutyset(e){const x=e.dataset.id,v=val("dm_"+x);put("settings/main",{dutyMonth:{[x]:v}},true);alog("عيّن متكفل شهر "+x);toast("تم التعيين")},
-  mrp(e){MR.p=e.dataset.v;MR.off=0;render()},
-  mrnav(e){const n=MR.off+(+e.dataset.v);if(n>0)return;MR.off=n;render()},
-  mrreport(){const o=$("#printArea");o.innerHTML=mrHtml();o.style.display="block"},
+  mrp(e){if(role()!=="owner")return;MR.p=e.dataset.v;MR.off=0;render()},
+  mrnav(e){if(role()!=="owner")return;const n=MR.off+(+e.dataset.v);if(n>0)return;MR.off=n;render()},
+  mrreport(){if(role()!=="owner")return;const o=$("#printArea");o.innerHTML=mrHtml();o.style.display="block"},
   closerep(){$("#printArea").style.display="none"},
   doprint(){window.print()},
   async dopdf(){const b=$("#pdfbtn"),sh=$("#printArea .sheet");if(!sh||pdfBusy)return;pdfBusy=true;const t0=b?b.textContent:"";if(b)b.textContent="جاري التجهيز…";
