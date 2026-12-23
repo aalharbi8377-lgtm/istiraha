@@ -97,6 +97,9 @@ textarea.wa{min-height:300px;line-height:1.8}
 .kp div:nth-child(2){border-top-color:#b8860b}.kp div:nth-child(3){border-top-color:#0e9aa0}.kp div:nth-child(4){border-top-color:#d6455d}
 .kp b{display:block;font-size:19px}.kp span{font-size:11px;color:#5b6685}
 .rst{display:flex;align-items:center;gap:10px;margin:14px 0 6px;font-weight:700}.rst:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#e2b93b,transparent)}
+.rfin{margin-top:10px;border:1px solid #e3e7f0;border-radius:8px;padding:8px 12px;font-size:13px}.rft{font-weight:700;margin-bottom:4px;color:#0b1430}.rl{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed #e3e7f0}.rl.rres{border:0;margin-top:4px;padding:6px 8px;border-radius:6px;font-weight:700}.rl.bad{background:#fde8ec;color:#b3243b}.rl.good{background:#e6f6ee;color:#14724a}.rneg{color:#b3243b}.rn{font-size:11.5px;color:#5b6685;margin-top:6px}
+.rfin{margin-top:10px;border:1px solid #e3e7f0;border-radius:8px;padding:8px 12px;font-size:13px}.rft{font-weight:700;margin-bottom:4px;color:#0b1430}.rl{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed #e3e7f0}.rl.rres{border:0;margin-top:4px;padding:6px 8px;border-radius:6px;font-weight:700}.rl.bad{background:#fde8ec;color:#b3243b}.rl.good{background:#e6f6ee;color:#14724a}.rneg{color:#b3243b}.rn{font-size:11.5px;color:#5b6685;margin-top:6px}
+.mtab{width:100%;border-collapse:collapse}.mtab td,.mtab th{padding:7px 8px;text-align:right}.mtab .num{text-align:left;white-space:nowrap}
 .rrent{background:#f6f3e7;border:1px solid #eadfb3;border-radius:8px;padding:8px 12px;font-size:13px}
 .sheet table{color:#0b1430;font-size:13px}.sheet th{background:#f1f3fa;color:#5b6685;font-weight:600}.sheet th,.sheet td{border-color:#e3e7f0;padding:6px 8px}
 .rcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.sheet table{width:100%;table-layout:fixed;word-break:break-word}.f2,.rb{min-width:0}
@@ -128,6 +131,7 @@ textarea.wa{min-height:300px;line-height:1.8}
 const FB={apiKey:"AIzaSyCROhBqmdebI01UdEuCdNeBhhgRZrnZArs",authDomain:"istiraha-dbe8a.firebaseapp.com",projectId:"istiraha-dbe8a",appId:"1:130115031297:web:f6d7a66c1488a728c40b00"};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cl=v=>v<0?"عجز سابق":"رصيد مرحّل";
 const nf=n=>{n=Math.round(+n||0);return(n<0?"\u200E-":"")+Math.abs(n).toLocaleString("en-US")};
 const MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const pad=n=>String(n).padStart(2,"0");
@@ -267,13 +271,13 @@ function homeView(){
   <div class="c12">${status}</div>
   <div class="card kpi k1 c3 k"><div class="l">المحصّل هذا الشهر</div><div class="v">${nf(coll)}</div><div class="s">من ${nf(tg)} ر.س</div></div>
   <div class="card kpi k2 c3 k"><div class="l">المصروفات</div><div class="v gd">${nf(sp)}</div><div class="s">${apBuys(k).length} عملية</div></div>
-  <div class="card kpi k3 c3 k"><div class="l">رصيد الصندوق</div><div class="v ${cs<0?"neg":""}">${nf(cs)}</div><div class="s">يشمل المرحّل <span class="${carry(k)<0?"no":""}">${nf(carry(k))}</span></div></div>
+  <div class="card kpi k3 c3 k"><div class="l">رصيد الصندوق</div><div class="v ${cs<0?"neg":""}">${nf(cs)}</div><div class="s">يشمل ${cl(carry(k))} <span class="${carry(k)<0?"no":""}" dir="ltr">${nf(carry(k))}</span></div></div>
   <div class="card kpi k4 c3 k"><div class="l">المتاح بعد حجز الإيجار</div><div class="v ${sr<0?"no":"ok"}">${nf(Math.max(0,sr))}</div><div class="s">محجوز ${nf(reserved())} ر.س</div></div>
   <div class="card due c12">${dueRing()}<div><div class="mu sm">موعد دفعة الاستراحة الشهرية</div><div style="font-size:20px;font-weight:700">يوم ${S.dueDay} من كل شهر</div><div class="sm mu">${dueText()}</div><div class="sm" style="margin-top:2px"><b>${nf(S.share)} ر.س</b> للعضو</div><div class="sm mu">الإجمالي <b>${nf(tg)} ر.س</b> (${actives().length} ${actives().length>10?"عضواً":"أعضاء"})</div></div></div>
   <div class="hero c8"><div class="mu sm">الدفعة القادمة للإيجار</div><div class="big">${days>=0?days:0} <span style="font-size:18px">يوم</span></div>
    <div class="sm mu" style="margin:4px 0 12px">${nf(S.rentPayment)} ر.س بتاريخ ${fmtD(S.rentNext)} · الإيجار السنوي ${nf(S.rentYear)} على ${nf(S.rentYear/S.rentPayment)} دفعات${days<0?' · <span class="no">تجاوز الموعد</span>':""}</div>
    <div class="bar"><i style="width:${cover*100}%"></i></div><div class="sm" style="margin-top:6px">الصندوق يغطي ${Math.round(cover*100)}% من الدفعة · يُحجز ${nf(rentMonthly())} ر.س شهرياً</div></div>
-  <div class="card c4"><h2>الشهر السابق</h2>${prevHas?`<div style="font-size:17px;font-weight:600">${mname(pk1)}</div><div class="sm mu">الرصيد المرحّل منه</div><div class="v" style="font-size:24px;font-weight:700">${nf(carry(k))} ر.س</div>`:'<div class="mu sm">لا توجد بيانات لشهر سابق بعد.</div>'}</div>
+  <div class="card c4"><h2>الشهر السابق</h2>${prevHas?`<div style="font-size:17px;font-weight:600">${mname(pk1)}</div><div class="sm mu">${carry(k)<0?"العجز المرحّل منه":"الرصيد المرحّل منه"}</div><div class="v" style="font-size:24px;font-weight:700">${nf(carry(k))} ر.س</div>`:'<div class="mu sm">لا توجد بيانات لشهر سابق بعد.</div>'}</div>
   <div class="card c8"><h2>الإيرادات والمصروفات</h2>${chartBars()}</div>
   <div class="card c4"><h2>المصروفات حسب الفئة</h2>${donut(k)}</div>
   <div class="card c6"><h2>تم الدفع (${paid.length})</h2>${paid.length?paid.map(x=>`<div class="row">${av(x,30)}<span class="g">${esc(x.name)}</span><span class="pill ok">تم الدفع</span></div>`).join(""):'<div class="mu sm">لا أحد بعد</div>'}</div>
@@ -414,11 +418,35 @@ function achievements(){
 /* --- التقارير --- */
 let WA={k:"",text:"",edited:false};
 function waCur(k){if(WA.k!==k){WA={k,text:"",edited:false}}return WA.edited?WA.text:waText(k)}
+
+/* --- تقرير مساهمات الأعضاء --- */
+let MR={p:"m",off:0};
+const MRP={m:["شهري",1],q:["ربع سنوي",3],h:["نصف سنوي",6],y:["سنوي",12]};
+const mkOf=i=>Math.floor(i/12)+"-"+pad(i%12+1);
+function mrData(){const sp=MRP[MR.p][1],i0=midx(S.monthKey),mo=i0%12,st=i0-(mo%sp)+MR.off*sp,all=[];for(let i=st;i<st+sp;i++)all.push(mkOf(i));
+  const am=allMonths(),due=all.filter(m=>m<=S.monthKey&&(am.includes(m)||m===S.monthKey)),label=sp===1?mname(all[0]):mname(all[0])+" – "+mname(all[sp-1]);
+  const rows=actives().map(x=>{const ps=due.filter(m=>pst(m,x.id)==="paid"),tot=ps.reduce((a,m)=>a+(+(pays[pk(m,x.id)]||{}).amt||0),0);return{m:x,tot,n:ps.length,rem:(due.length-ps.length)*S.share}});
+  return{all,due,label,rows,sum:rows.reduce((a,r)=>a+r.tot,0),remTot:rows.reduce((a,r)=>a+r.rem,0)}}
+function mrTable(d){return`<table class="mtab"><tr><th>العضو</th><th class="num">دفع</th><th class="num">الأشهر</th><th class="num">المتبقي</th></tr>${d.rows.map(r=>`<tr><td>${esc(r.m.name)}</td><td class="num"><b>${nf(r.tot)}</b></td><td class="num">${r.n} من ${d.due.length}</td><td class="num ${r.rem>0?"no":""}">${r.rem>0?nf(r.rem):"—"}</td></tr>`).join("")}<tr><th>الإجمالي</th><th class="num">${nf(d.sum)}</th><th></th><th class="num">${nf(d.remTot)}</th></tr></table>`}
+function mrHtml(){const d=mrData(),ac=actives();
+  return`<div class="tools"><button class="btn p" data-a="dopdf" id="pdfbtn">تحميل PDF / مشاركة</button><button class="btn" data-a="doprint">طباعة</button><button class="btn" data-a="closerep">إغلاق</button></div>
+  <div class="sheet" data-fn="istiraha-members-${MR.p}.pdf"><div class="f1"><div class="f2"><i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i>
+  <div class="rh"><small>تقرير مساهمات الأعضاء · ${MRP[MR.p][0]}</small><h1>${esc(S.title)}</h1><div style="opacity:.8;font-size:12.5px">كم دفع كل عضو</div><span class="m">${d.label}</span></div><div class="rrow">${ac.map(m=>av(m,44)).join("")}</div><div class="gl"></div>
+  <div class="rb"><div class="kp"><div><b>${nf(d.sum)}</b><span>إجمالي المدفوع</span></div><div><b>${ac.length}</b><span>عدد الأعضاء</span></div><div><b>${d.due.length}</b><span>الأشهر المحتسبة</span></div><div><b class="${d.remTot>0?"rneg":""}">${nf(d.remTot)}</b><span>متبقي على الأعضاء</span></div></div>
+  <div class="rst">مساهمات الأعضاء</div>${mrTable(d)}
+  <div class="rn" style="margin-top:8px">المحتسب: الأشهر المسجّلة حتى الشهر الحالي، والمدفوع يعني الدفعات المعتمدة فقط. الدفعة الشهرية ${nf(S.share)} ر.س للعضو.</div>
+  <div class="rsig"><div style="color:#e2b93b;letter-spacing:.6em;font-size:12px">◆ ◆ ◆</div><div class="s">إعداد</div><div class="n">أبو سلطان الزغيبي</div><div class="s">جميع الحقوق محفوظة</div><div class="d">ارقدوا وآمنوا</div></div></div></div></div></div>`}
+function mrCard(){const d=mrData();
+  return`<div class="card c12"><h2>تقرير مساهمات الأعضاء</h2><div class="chips">${Object.entries(MRP).map(([k,v])=>`<span class="chip ${MR.p===k?"on":""}" data-a="mrp" data-v="${k}">${v[0]}</span>`).join("")}</div>
+  <div class="fr" style="margin-top:10px;justify-content:space-between"><button class="btn s" data-a="mrnav" data-v="-1">‹ السابق</button><b>${d.label}</b><button class="btn s" data-a="mrnav" data-v="1" ${MR.off>=0?"disabled":""}>التالي ›</button></div>
+  <div class="scroll" style="margin-top:8px">${mrTable(d)}</div>
+  <div class="fr" style="margin-top:10px"><button class="btn p" data-a="mrreport">تقرير PDF</button></div></div>`}
 function reportsView(){
   const k=selMonth||S.monthKey;const am=allMonths();
   return`<div class="grid"><div class="card c12"><h2>التقارير</h2><div class="fr"><select id="pm">${am.map(m=>`<option value="${m}" ${m===k?"selected":""}>${mname(m)}</option>`).join("")}</select></div>
   <div class="fr" style="margin-top:10px"><button class="btn p" data-a="report">تقرير الشهر PDF</button><button class="btn" data-a="excel">تصدير Excel</button></div>
   <p class="sm mu">التقرير يُفتح للمعاينة، اضغط «حفظ / طباعة» ثم اختر «حفظ كـ PDF» وأرسله للمجموعة.</p></div>
+  ${mrCard()}
   <div class="card c12"><h2>ملخص الواتساب (تقدر تعدّله قبل الإرسال)</h2><textarea id="wa_txt" class="wa" data-wa="1">${esc(waCur(k))}</textarea>
   <div class="fr" style="margin-top:8px"><button class="btn g" data-a="wa">إرسال في واتساب</button><button class="btn" data-a="wacopy">نسخ</button><button class="btn" data-a="wareset">إرجاع النص الأصلي</button></div></div></div>${foot()}`;
 }
@@ -433,7 +461,9 @@ function reportHtml(k){
   <div class="sheet"><div class="f1"><div class="f2"><i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i>
   <div class="rh"><small>تقرير شهري</small><h1>${esc(S.title)}</h1><div style="opacity:.8;font-size:12.5px">دفعة الاستراحة الشهرية والمشتريات</div><span class="m">${mname(k)}</span></div><div class="rrow">${ac.map(m=>av(m,44)).join("")}</div><div class="gl"></div>
   <div class="rb"><div class="kp"><div><b>${nf(collected(k))}</b><span>المحصّل من ${nf(target())}</span></div><div><b>${nf(spent(k))}</b><span>المصروفات</span></div><div><b>${nf(bal)}</b><span>رصيد الصندوق</span></div><div><b>${nf(reserved())}</b><span>محجوز للإيجار</span></div></div>
-  <div class="rrent">الإيجار القادم: <b>${nf(S.rentPayment)} ر.س</b> بتاريخ ${fmtD(S.rentNext)} · باقي <b>${Math.max(0,daysTo(S.rentNext))}</b> يوم · الرصيد المرحّل: ${nf(carry(k))} ر.س${rentOut(k)?" · إيجار مدفوع هذا الشهر: "+nf(rentOut(k)):""}</div>
+  <div class="rrent">الإيجار القادم: <b>${nf(S.rentPayment)} ر.س</b> بتاريخ ${fmtD(S.rentNext)} · باقي <b>${Math.max(0,daysTo(S.rentNext))}</b> يوم · ${cl(carry(k))}: <span dir="ltr">${nf(carry(k))}</span> ر.س${rentOut(k)?" · إيجار مدفوع هذا الشهر: "+nf(rentOut(k)):""}</div>
+  ${(()=>{const cr=carry(k),ro=rentOut(k),r=(l,v,sg,neg)=>`<div class="rl"><span>${l}</span><b class="${neg?"rneg":""}">${sg} <span dir="ltr">${nf(Math.abs(v))}</span> ر.س</b></div>`;
+   return`<div class="rfin"><div class="rft">كيف وصلنا لرصيد الصندوق</div>${r("المحصّل من الأعضاء هذا الشهر",collected(k),"+",false)}${r("المصروفات",spent(k),"−",false)}${ro?r("إيجار مدفوع",ro,"−",false):""}${r(cl(cr)+(cr<0?" (قبل هذا الشهر)":""),cr,cr<0?"−":"+",cr<0)}<div class="rl rres ${bal<0?"bad":"good"}"><span>رصيد الصندوق</span><b><span dir="ltr">${nf(bal)}</span> ر.س</b></div>${cr<0?`<div class="rn">رصيد الصندوق أقل من المحصّل لأن علينا عجزاً سابقاً قدره ${nf(-cr)} ر.س سُدّ من دفعات الأعضاء.</div>`:""}</div>`})()}
   <div class="rst">دفعة الاستراحة الشهرية</div>
   <div class="rcols"><table><tr><th>تم الدفع (${p.length})</th></tr>${p.map(x=>`<tr><td>${esc(x.name)} <span class="pok">✓</span></td></tr>`).join("")||"<tr><td>—</td></tr>"}</table><table><tr><th>لم يتم الدفع (${u.length})</th></tr>${u.map(x=>`<tr><td>${esc(x.name)} <span class="pno">✗</span></td></tr>`).join("")||"<tr><td>—</td></tr>"}</table></div>
   <div class="rst">المشتريات</div>
@@ -489,7 +519,7 @@ function adminView(){
   <div class="card c6"><h2>تسجيل دفعة إيجار</h2><div class="fr">${inp("rn_date","تاريخ الدفع",S.rentNext,"date")}${inp("rn_amt","المبلغ",S.rentPayment,"number")}</div><p class="sm mu">يُخصم المبلغ من الصندوق ويتحرك موعد الدفعة القادمة تلقائياً.</p><button class="btn p" data-a="payrent">تسجيل الدفعة</button>
    ${rents.length?`<h3>الدفعات المسجلة</h3>${rents.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(x=>`<div class="row sm"><span class="g">${fmtD(x.date)}${x.auto?" (تلقائي)":""}</span><b>${nf(x.amount)}</b><button class="btn d s" data-a="delrent" data-id="${x.id}">حذف</button></div>`).join("")}`:""}</div>
   <div class="card c6"><h2>الشهور</h2><div class="sm mu">الشهر الحالي: <b>${mname(k)}</b>. بيانات الأشهر السابقة لا تُحذف أبداً.</div>
-   ${nm1?`<div class="banner gd" style="margin-top:8px">ملخص الإغلاق: المحصّل ${nf(collected(k))} · المصروفات ${nf(spent(k))} · الرصيد المرحّل للشهر القادم ${nf(cash())} ر.س · لم يدفع ${actives().filter(x=>pst(k,x.id)!=="paid").length}</div><div class="fr" style="margin-top:8px"><button class="btn" data-a="backup">نسخة احتياطية أولاً</button><button class="btn p" data-a="newmonth2">تأكيد بدء ${mname(addM(k,1))}</button><button class="btn" data-a="nmcancel">إلغاء</button></div>`:`<p><button class="btn p" data-a="newmonth1">بدء شهر جديد</button></p>`}
+   ${nm1?`<div class="banner gd" style="margin-top:8px">ملخص الإغلاق: المحصّل ${nf(collected(k))} · المصروفات ${nf(spent(k))} · الرصيد المرحّل للشهر القادم <span dir="ltr">${nf(cash())}</span> ر.س · لم يدفع ${actives().filter(x=>pst(k,x.id)!=="paid").length}</div><div class="fr" style="margin-top:8px"><button class="btn" data-a="backup">نسخة احتياطية أولاً</button><button class="btn p" data-a="newmonth2">تأكيد بدء ${mname(addM(k,1))}</button><button class="btn" data-a="nmcancel">إلغاء</button></div>`:`<p><button class="btn p" data-a="newmonth1">بدء شهر جديد</button></p>`}
    <h3>فتح شهر سابق للتعديل</h3><div class="fr"><select id="un_m">${prevMs.map(m=>`<option value="${m}">${mname(m)}</option>`).join("")||"<option value=''>لا أشهر سابقة</option>"}</select><button class="btn" data-a="unlock">فتح</button></div>
    <div class="chips" style="margin-top:6px">${(S.unlocked||[]).map(m=>`<span class="chip on" data-a="relock" data-v="${m}">${mname(m)} ✕</span>`).join("")}</div></div>
   <div class="card c6"><h2>المشرفون</h2><div class="sm mu">لتعيين مشرف: اضغط «تعيين مشرف» بجانب اسمه في قائمة الأعضاء. يدخل بحسابه ورمزه كعضو عادي وتظهر له لوحة المشرف، ويعتمد الدفعات والمشتريات ويرسل الملخصات والتقارير فقط. لا يغيّر الإعدادات ولا الصور ولا يحذف أحداً.</div>
@@ -617,6 +647,9 @@ const A={
   report(){const k=selMonth||S.monthKey,o=$("#printArea");o.innerHTML=reportHtml(k);o.style.display="block"},
   savedutes(){const lines=val("d_list").split("\n").map(x=>x.trim()).filter(Boolean).slice(0,12),old=dutyList();let mx=old.reduce((m,d)=>Math.max(m,d.o||0),-1);const used={},ds=lines.map((n,i)=>{const e=old.find(d=>d.name===n&&!used[d.id]);if(e){used[e.id]=1;return e}return{id:"d"+Date.now().toString(36)+i,name:n,o:++mx}});put("settings/main",{duties:ds},true);alog("عدّل المناوبات");toast("تم الحفظ")},
   dutyset(e){const x=e.dataset.id,v=val("dm_"+x);put("settings/main",{dutyMonth:{[x]:v}},true);alog("عيّن متكفل شهر "+x);toast("تم التعيين")},
+  mrp(e){MR.p=e.dataset.v;MR.off=0;render()},
+  mrnav(e){const n=MR.off+(+e.dataset.v);if(n>0)return;MR.off=n;render()},
+  mrreport(){const o=$("#printArea");o.innerHTML=mrHtml();o.style.display="block"},
   closerep(){$("#printArea").style.display="none"},
   doprint(){window.print()},
   async dopdf(){const b=$("#pdfbtn"),sh=$("#printArea .sheet");if(!sh||pdfBusy)return;pdfBusy=true;const t0=b?b.textContent:"";if(b)b.textContent="جاري التجهيز…";
@@ -626,7 +659,7 @@ const A={
       const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"mm",format:"a4",orientation:"p"}),W=210,H=297,m=0,iw=W-m*2,ih=cv.height*iw/cv.width;
       const img=cv.toDataURL("image/jpeg",.92);
       if(ih<=H){pdf.addImage(img,"JPEG",m,0,iw,ih)}else{const ph=Math.floor(cv.width*H/W);let y=0,first=true;while(y<cv.height){const h=Math.min(ph,cv.height-y),pc=document.createElement("canvas");pc.width=cv.width;pc.height=h;const cx=pc.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,pc.width,h);cx.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);if(!first)pdf.addPage();pdf.addImage(pc.toDataURL("image/jpeg",.92),"JPEG",0,0,W,h*W/cv.width);first=false;y+=h}}
-      const name="istiraha-"+(selMonth||S.monthKey)+".pdf",blob=pdf.output("blob"),file=new File([blob],name,{type:"application/pdf"});
+      const name=sh.dataset.fn||("istiraha-"+(selMonth||S.monthKey)+".pdf"),blob=pdf.output("blob"),file=new File([blob],name,{type:"application/pdf"});
       if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:S.title});}catch(e){if(e&&e.name!=="AbortError")throw e}}
       else{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
       alog("حمّل تقرير PDF")}catch(e){console.error(e);toast("تعذر تجهيز الـPDF، جرّب زر الطباعة")}
