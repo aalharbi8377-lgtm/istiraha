@@ -257,7 +257,9 @@ function gateView(){
   <div class="tabs">${t("in","دخول عضو")}${t("reg","تسجيل جديد")}${t("adm","المشرف")}</div>${body}</div>${foot()}</div>`;
 }
 function pendingView(){const m=me();return`<div class="gate"><div class="card"><h2>طلبك قيد المراجعة</h2><p>أهلاً ${esc(m.name)}، تم إرسال طلب التسجيل وبانتظار اعتماد المشرف. ارجع للموقع بعد قليل.</p><button class="btn" data-a="logout">خروج</button></div>${foot()}</div>`}
-const foot=()=>`<div class="foot">إعداد: <b>أبو سلطان الزغيبي</b><br>جميع الحقوق محفوظة<br><b>ارقدوا وآمنوا</b></div>`;
+const isSubU=()=>role()==="sub";
+const foot=()=>isSubU()?`<div class="foot">إعداد: <b>${esc(whoName())}</b></div>`:`<div class="foot">إعداد: <b>أبو سلطان الزغيبي</b><br>جميع الحقوق محفوظة<br><b>ارقدوا وآمنوا</b></div>`;
+const sigBlock=()=>`<div class="rsig"><div style="color:#e2b93b;letter-spacing:.6em;font-size:12px">◆ ◆ ◆</div><div class="s">إعداد</div><div class="n">${isSubU()?esc(whoName()):"أبو سلطان الزغيبي"}</div>${isSubU()?"":'<div class="s">جميع الحقوق محفوظة</div><div class="d">ارقدوا وآمنوا</div>'}</div>`;
 
 /* --- الرئيسية --- */
 function homeView(){
@@ -442,7 +444,7 @@ function mrHtml(){const d=mrData(),ac=actives();
   <div class="rb"><div class="kp"><div><b>${nf(d.sum)}</b><span>إجمالي المدفوع</span></div><div><b>${ac.length}</b><span>عدد الأعضاء</span></div><div><b>${d.ms.length}</b><span>عدد الأشهر</span></div><div><b>${nf(ac.length?d.sum/ac.length:0)}</b><span>متوسط العضو</span></div></div>
   <div class="rst">ما دفعه كل عضو</div>${mrTable(d)}
   <div class="rn" style="margin-top:8px">المحتسب: الدفعات الشهرية المعتمدة فقط خلال الفترة.</div>
-  <div class="rsig"><div style="color:#e2b93b;letter-spacing:.6em;font-size:12px">◆ ◆ ◆</div><div class="s">إعداد</div><div class="n">أبو سلطان الزغيبي</div><div class="s">جميع الحقوق محفوظة</div><div class="d">ارقدوا وآمنوا</div></div></div></div></div></div>`}
+  ${sigBlock()}</div></div></div></div>`}
 function mrCard(){if(role()!=="owner")return"";const d=mrData(),roll=mrRoll(MR.p);
   return`<div class="card c12"><h2>تقرير مدفوعات الأعضاء</h2><div class="sm mu" style="margin-bottom:8px">كم دفع كل عضو للاستراحة خلال المدة اللي تختارها. للمالك فقط.</div>
   <div class="chips">${Object.entries(MRP).map(([k,v])=>`<span class="chip ${MR.p===k?"on":""}" data-a="mrp" data-v="${k}">${v[0]}</span>`).join("")}</div>
@@ -476,7 +478,7 @@ function reportHtml(k){
   <div class="rcols"><table><tr><th>تم الدفع (${p.length})</th></tr>${p.map(x=>`<tr><td>${esc(x.name)} <span class="pok">✓</span></td></tr>`).join("")||"<tr><td>—</td></tr>"}</table><table><tr><th>لم يتم الدفع (${u.length})</th></tr>${u.map(x=>`<tr><td>${esc(x.name)} <span class="pno">✗</span></td></tr>`).join("")||"<tr><td>—</td></tr>"}</table></div>
   <div class="rst">المشتريات</div>
   <table><tr><th>البند</th><th>العضو</th><th>الفئة</th><th>المبلغ</th></tr>${bs.map(b=>`<tr><td>${esc(b.title)}</td><td>${esc(b.who)}</td><td>${esc(b.cat||"")}</td><td>${nf(b.amount)}</td></tr>`).join("")||'<tr><td colspan="4">لا مشتريات</td></tr>'}<tr><th colspan="3">الإجمالي</th><th>${nf(spent(k))}</th></tr></table>
-  <div class="rsig"><div style="color:#e2b93b;letter-spacing:.6em;font-size:12px">◆ ◆ ◆</div><div class="s">إعداد</div><div class="n">أبو سلطان الزغيبي</div><div class="s">جميع الحقوق محفوظة</div><div class="d">ارقدوا وآمنوا</div></div></div></div></div></div>`;
+  ${sigBlock()}</div></div></div></div>`;
 }
 
 /* --- المناوبات: شخص واحد يتكفل بالشهر كامل، والمشرف يعيّنه يدوياً --- */
