@@ -112,7 +112,7 @@ textarea.wa{min-height:300px;line-height:1.8}
 .wl .due.ok{border-color:#2dd4bf88;background:#2dd4bf18}.wl .due.ok b{color:#5eead4}.wl .due.wt{border-color:#7378ff88;background:#7378ff18}.wl .due.wt b{color:#aab0ff}.wl .due.lt{border-color:#fb718588;background:#fb718518}.wl .due.lt b{color:#fda4af}
 .wl .t{margin-top:26px;color:#8794d4;font-size:13px;animation:wup .6s .8s both}
 @media (prefers-reduced-motion:reduce){.wl,.wl *{animation:none!important;transition:none!important}}
-.card.due{flex-wrap:wrap}.due .late{flex-basis:100%;margin-top:12px;padding-top:10px;border-top:1px dashed #ffffff22;font-size:12.5px;color:#fda4af}.due .late b{color:#fb7185}
+.card.due{flex-wrap:wrap}.due .late{flex-basis:100%;margin-top:12px;padding-top:10px;border-top:1px dashed #ffffff22;font-size:12.5px;color:#fda4af}.due .late b{color:#fb7185}.due .late.ok{color:#5eead4}
 .mtab{width:100%;border-collapse:collapse}.mtab td,.mtab th{padding:7px 8px;text-align:right}.mtab .num{text-align:left;white-space:nowrap}
 .rrent{background:#f6f3e7;border:1px solid #eadfb3;border-radius:8px;padding:8px 12px;font-size:13px}
 .sheet table{color:#0b1430;font-size:13px}.sheet th{background:#f1f3fa;color:#5b6685;font-weight:600}.sheet th,.sheet td{border-color:#e3e7f0;padding:6px 8px}
@@ -289,7 +289,7 @@ function homeView(){
   <div class="card kpi k1 c3 k"><div class="l">المحصّل هذا الشهر</div><div class="v">${nf(coll)}</div><div class="s">من ${nf(tg)} ر.س</div></div>
   <div class="card kpi k2 c3 k"><div class="l">المصروفات</div><div class="v gd">${nf(sp)}</div><div class="s">${apBuys(k).length} عملية</div></div>
   <div class="card kpi k3 c3 k"><div class="l">رصيد الصندوق</div><div class="v ${cs<0?"neg":""}">${nf(cs)}</div><div class="s">يشمل ${cl(carry(k))} <span class="${carry(k)<0?"no":""}" dir="ltr">${nf(carry(k))}</span></div></div>
-  <div class="card kpi k4 c3 k"><div class="l">المتاح بعد حجز الإيجار</div><div class="v ${sr<0?"no":"ok"}">${nf(Math.max(0,sr))}</div><div class="s">محجوز ${nf(reserved())} ر.س</div></div>
+  <div class="card kpi k4 c3 k"><div class="l">المتاح بعد حجز الإيجار</div><div class="v ${sr<0?"no":"ok"}">${nf(sr)}</div><div class="s">${sr<0?"ناقص عن المحجوز ":"محجوز "}${nf(reserved())} ر.س</div></div>
   <div class="card due c12">${dueRing()}<div><div class="mu sm">موعد دفعة الاستراحة الشهرية</div><div style="font-size:22px;font-weight:700">${fmtD(nextDueISO())}</div><div class="sm mu">${dueText()}</div><div class="sm" style="margin-top:2px"><b>${nf(S.share)} ر.س</b> للعضو</div><div class="sm mu">الإجمالي <b>${nf(tg)} ر.س</b> (${actives().length} ${actives().length>10?"عضواً":"أعضاء"})</div></div>${lateNames()}</div>
   <div class="hero c8"><div class="mu sm">الدفعة القادمة للإيجار</div><div class="big">${days>=0?days:0} <span style="font-size:18px">يوم</span></div>
    <div class="sm mu" style="margin:4px 0 12px">${nf(S.rentPayment)} ر.س بتاريخ ${fmtD(S.rentNext)} · الإيجار السنوي ${nf(S.rentYear)} على ${nf(S.rentYear/S.rentPayment)} دفعات${days<0?' · <span class="no">تجاوز الموعد</span>':""}</div>
@@ -305,7 +305,7 @@ function homeView(){
 const nextDueISO=()=>daysTo(dueISO(S.monthKey))<0?dueISO(addM(S.monthKey,1)):dueISO(S.monthKey);
 const nextDueDays=()=>daysTo(nextDueISO());
 function dueText(){const d=nextDueDays();return d===0?"اليوم موعد الدفعة":"باقي "+d+" يوم على الدفعة القادمة"}
-function lateNames(){if(!isLate(S.monthKey))return"";const u=actives().filter(x=>pst(S.monthKey,x.id)!=="paid");if(!u.length)return"";const sh=u.slice(0,6).map(x=>esc(x.name)).join("، ")+(u.length>6?" و"+(u.length-6)+" آخرين":"");return`<div class="late">متأخرون (${u.length}): <b>${sh}</b></div>`}
+function lateNames(){const u=actives().filter(x=>pst(S.monthKey,x.id)!=="paid");if(!actives().length)return"";if(!u.length)return`<div class="late ok">✓ الكل دفع دفعة ${esc(mname(S.monthKey).split(" ")[0])}</div>`;if(!isLate(S.monthKey))return"";const sh=u.slice(0,6).map(x=>esc(x.name)).join("، ")+(u.length>6?" و"+(u.length-6)+" آخرين":"");return`<div class="late">متأخرون (${u.length}): <b>${sh}</b></div>`}
 function dueRing(){const d=nextDueDays(),pc=Math.max(0,Math.min(1,1-d/30)),late=false;return`<svg class="ring" viewBox="0 0 84 84" role="img" aria-label="${dueText()}"><circle cx="42" cy="42" r="34" fill="none" stroke="#ffffff1a" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="${late?"#fb7185":"#eab308"}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(late?1:pc)*213.6} 214" transform="rotate(-90 42 42)"/><text x="42" y="49" text-anchor="middle" fill="#eef2fb" font-size="${Math.abs(d)>99?18:22}" font-weight="700">${late?"!":d}</text></svg>`}
 function birthdays(d){const out=[];const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());actives().forEach(m=>{if(!m.bd)return;const [mm,dd]=m.bd.split("-").map(Number);let n=new Date(d.getFullYear(),mm-1,dd);if(n<t)n=new Date(d.getFullYear()+1,mm-1,dd);const left=Math.round((n-t)/864e5);if(left===0)out.push({m,today:true,left});else if(left<=7)out.push({m,today:false,left})});return out}
 function profileCard(m){return`<div class="card c12"><h2>حسابي</h2><div class="fr"><div><label class="f">تاريخ ميلادك أو مناسبتك (يوم/شهر)</label><input id="p_bd" type="date" value="${m.bd?"2000-"+m.bd:""}"></div><button class="btn" data-a="savebd">حفظ</button><button class="btn" data-a="logout">تسجيل خروج</button></div></div>`}
